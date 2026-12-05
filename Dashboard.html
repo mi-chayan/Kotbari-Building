@@ -3,38 +3,185 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mili Building Expenses</title>
+  <title>Muzayyana Palace | Construction Expenses</title>
   <style>
-    :root{color-scheme:light;--ink:#192f28;--muted:#4f665d;--line:#dce5df;--paper:#fff;--wash:#f2f5f2;--accent:#20624e}*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1360px;margin:auto;padding:clamp(14px,3vw,36px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,39px);line-height:1.2}h2{font-size:18px;margin-bottom:12px}.muted,#status{color:var(--muted)}#status{min-height:23px;margin:10px 0}.panel,.metric{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}.filters,.metrics,.grid{display:grid;gap:12px}.filters{grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}.metric span{display:block;color:var(--muted)}.metric strong{font-size:clamp(18px,2.6vw,26px);display:block;overflow-wrap:anywhere}.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-bottom:12px}.grid .panel{min-width:0}.wide{grid-column:1/-1}label{display:grid;gap:4px;font-weight:600}select,input,button{font:inherit;color:inherit;border:1px solid #a7baaf;border-radius:7px;padding:8px;background:white;min-width:0;width:100%}button{width:auto;cursor:pointer;color:var(--accent);font-weight:650}button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){background:#e7f3ed}:focus-visible{outline:3px solid #23806a;outline-offset:2px}.chart-body{display:grid;gap:8px}.bar-row{display:grid;grid-template-columns:minmax(115px,1.2fr) minmax(42px,1fr) auto;gap:9px;align-items:center;font-size:13px}.bar-row button{padding:2px 0;border:0;text-align:left;color:inherit;overflow-wrap:anywhere}.track{height:9px;background:#edf1ee;border-radius:5px}.fill{height:100%;border-radius:5px;background:#39846e}.value{font-variant-numeric:tabular-nums;white-space:nowrap}.pie-wrap{display:grid;grid-template-columns:minmax(105px,160px) minmax(0,1fr);align-items:start;gap:12px}.pie{width:100%;aspect-ratio:1;border-radius:50%;position:relative}.pie::after{position:absolute;content:'';inset:26%;background:white;border-radius:50%}.legend{display:grid;gap:3px}.legend button{border:0;padding:3px;text-align:left;display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px;color:inherit}.dot{height:8px;width:8px;border-radius:50%}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eaf0ec}th:first-child,td:first-child,th:last-child,td:last-child{white-space:nowrap}th:last-child,td:last-child{text-align:right}.pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:12px}[hidden]{display:none!important}@media(max-width:850px){.filters,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}@media(max-width:440px){.pie-wrap{grid-template-columns:1fr}.pie{width:125px;margin:auto}.bar-row{grid-template-columns:minmax(75px,1.2fr) minmax(30px,.7fr) auto}.panel,.metric{padding:12px}}
-  .header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}</style>
+    :root {
+      color-scheme: light;
+      --ink: #192f28;
+      --muted: #4f665d;
+      --line: #dce5df;
+      --paper: #fff;
+      --wash: #f2f5f2;
+      --accent: #20624e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+    body:has(dialog[open]) { overflow: hidden; }
+    main { max-width: 1230px; margin: auto; padding: clamp(12px, 3vw, 32px); }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(23px, 5.5vw, 39px); line-height: 1.15; }
+    h2 { font-size: 17px; line-height: 1.3; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .eyebrow { color: var(--muted); margin-bottom: 3px; font-size: 12px; }
+    .connection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 36px; gap: 4px 8px; margin: 5px 0 9px; }
+    .muted, #status { color: var(--muted); }
+    #status { font-size: 12px; }
+    .header-actions { display: flex; gap: 4px; }
+    .header-actions button { min-height: 34px; padding: 4px 8px; border: 0; background: transparent; font-size: 12px; }
+    select, input, button {
+      font: inherit; color: inherit; border: 1px solid #a7baaf; border-radius: 7px;
+      padding: 8px; background: white; width: 100%; min-width: 0; min-height: 42px;
+    }
+    button { width: auto; cursor: pointer; color: var(--accent); font-weight: 650; }
+    button:disabled { opacity: .5; cursor: default; }
+    button:hover:not(:disabled) { background: #e7f3ed; }
+    :focus-visible { outline: 3px solid #23806a; outline-offset: 2px; }
+    .primary { color: white; background: var(--accent); border: 1px solid var(--accent); }
+    .primary:hover:not(:disabled) { background: #174d3c; }
+    .add-entry { display: flex; align-items: center; gap: 5px; flex-shrink: 0; min-height: 42px; padding: 6px 9px; font-size: 12px; white-space: nowrap; }
+    .add-entry span:first-child { font-size: 18px; line-height: 1; }
+    .panel, .metric { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .filter-panel { padding: 8px 10px; }
+    .quick-filters { display: flex; gap: 6px; overflow-x: auto; padding: 4px 3px 7px; scrollbar-width: thin; }
+    .quick-filters button { flex-shrink: 0; white-space: nowrap; padding: 5px 10px; min-height: 40px; font-size: 12px; border-color: var(--line); border-radius: 20px; }
+    .quick-filters button[aria-pressed="true"] { background: #dcece3; border-color: #789f8e; color: #194f3e; }
+    details { border-top: 1px solid var(--line); }
+    summary { cursor: pointer; width: fit-content; min-height: 36px; padding: 8px 2px 4px; font-size: 13px; font-weight: 650; color: var(--accent); }
+    .filters, .metrics, .grid { display: grid; gap: 8px; }
+    .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; padding: 7px 0 2px; }
+    .filters label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
+    .filters input, .filters select { font-size: 16px; }
+    .filters button { justify-self: start; min-height: 38px; font-size: 12px; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0; }
+    .metric span, .metric strong { display: block; overflow-wrap: anywhere; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .metric strong { font-size: clamp(15px, 3.45vw, 25px); line-height: 1.2; margin-top: 5px; }
+    .key-metric { border-color: #98bbab; background: #e9f4ee; }
+    .grid { grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+    .grid .panel { min-width: 0; }
+    .chart-body { display: grid; gap: 5px; }
+    .bar-row { display: grid; grid-template-columns: minmax(82px, 1.4fr) minmax(28px, 1fr) auto; align-items: center; gap: 7px; font-size: 12px; }
+    .bar-row button { min-height: 28px; padding: 2px 0; border: 0; text-align: left; color: inherit; overflow-wrap: anywhere; }
+    .track { height: 8px; background: #edf1ee; border-radius: 5px; }
+    .fill { height: 100%; border-radius: 5px; background: #39846e; }
+    .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pie-wrap { display: grid; gap: 12px; }
+    .pie { width: clamp(106px, 32vw, 145px); aspect-ratio: 1; border-radius: 50%; position: relative; margin-inline: auto; }
+    .pie::after { position: absolute; content: ''; inset: 26%; background: white; border-radius: 50%; }
+    .legend { display: grid; gap: 2px; }
+    .legend button { border: 0; padding: 4px; text-align: left; display: grid; grid-template-columns: 9px minmax(0,1fr) auto; gap: 6px; align-items: center; font-size: 12px; min-height: 26px; color: inherit; }
+    .dot { height: 8px; width: 8px; border-radius: 50%; }
+    .view-transactions { width: 100%; min-height: 46px; margin-bottom: 14px; }
+    dialog {
+      width: min(calc(100% - 24px), 40rem); max-height: calc(100dvh - 24px);
+      border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+      color: var(--ink); background: var(--paper);
+    }
+    dialog::backdrop { background: rgb(20 39 32 / 52%); }
+    dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+    .entry-dialog { max-width: 26rem; gap: 10px; }
+    .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dialog-heading h2 { margin: 0; }
+    .dialog-heading button, .pagination button { font-size: 13px; }
+    .transaction-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-block: 8px; font-size: 13px; }
+    .transaction-tools select { width: auto; }
+    .entries { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0 3px 0 0; }
+    .transaction { padding: 9px 2px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .transaction-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .transaction-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .edit-transaction { font-size: 12px; min-height: 40px; padding: 4px 8px; }
+    .transaction p { margin-top: 3px; }
+    .transaction-meta, .transaction-note { color: var(--muted); font-size: 12px; }
+    .pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; font-size: 13px; }
+    [hidden] { display: none !important; }
+    @media (min-width: 680px) {
+      .panel, .metric { padding: 16px; }
+      .filter-panel { padding: 8px 12px; }
+      .filters { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+      .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pie-wrap { grid-template-columns: minmax(85px, 128px) minmax(0, 1fr); align-items: start; }
+      .pie { width: 100%; }
+      .view-transactions { width: auto; padding-inline: 28px; }
+    }
+    @media (max-width: 420px) {
+      .top { align-items: flex-start; }
+      .transaction-dialog { width: calc(100% - 12px); max-height: calc(100dvh - 12px); padding: 10px; }
+    }
+  </style>
 </head>
 <body>
 <main>
-  <header><div><p class="muted">Kotbari · Construction Expenses</p><h1>Mili Building</h1></div><div class="header-actions"><button id="refresh" type="button">Refresh expenses</button><button id="connect" type="button" hidden>Connect with Google</button></div></header>
-  <div id="status" role="status" aria-live="polite"></div>
-  <div id="report" hidden>
-    <form class="panel filters" id="filters">
-      <label>Start date<input id="from" type="date"></label>
-      <label>End date<input id="to" type="date"></label>
-      <label>Person / supplier<select id="person"><option value="">All people and suppliers</option></select></label>
-      <label>Expense category<select id="category"><option value="">All categories</option></select></label>
-      <button type="reset">Clear filters</button>
-    </form>
-    <section class="metrics" aria-label="Expense overview">
-      <div class="metric"><span>Total expenses</span><strong id="total"></strong></div>
-      <div class="metric"><span>Transactions</span><strong id="count"></strong></div>
-      <div class="metric"><span>Largest category</span><strong id="top"></strong></div>
-      <div class="metric"><span>Security Guard Wages & Advances</span><strong id="guard"></strong></div>
-    </section>
-    <div class="grid">
-      <section class="panel"><h2>Expenses by category</h2><div class="chart-body" id="bars"></div></section>
-      <section class="panel"><h2>Expense breakdown</h2><div class="pie-wrap"><div id="pie" class="pie" role="img" aria-label="Donut chart of expenses by category"></div><div id="legend" class="legend"></div></div></section>
-      <section class="panel"><h2>Expenses by month</h2><div class="chart-body" id="months"></div></section>
-      <section class="panel"><h2>Top people and suppliers by expenses</h2><div class="chart-body" id="people"></div></section>
-      <section class="panel wide"><h2>Transactions</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Payee</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="entries"></tbody></table></div><div class="pagination"><button id="prev" type="button">Previous</button><span id="page-label"></span><button id="next" type="button">Next</button></div></section>
+  <header class="top">
+    <div><p class="eyebrow">Construction expenses</p><h1>Muzayyana Palace</h1></div>
+    <button class="primary add-entry" id="add-entry" type="button">
+      <span aria-hidden="true">+</span><span>Add New Entry</span>
+    </button>
+  </header>
+  <div class="connection">
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="header-actions">
+      <button id="refresh" type="button">Refresh</button>
+      <button id="connect" type="button" hidden>Connect with Google</button>
     </div>
   </div>
+  <div id="report" hidden>
+    <div class="panel filter-panel">
+      <div class="quick-filters" role="group" aria-label="Filter by month" id="quick-filters"></div>
+      <details id="filter-details">
+        <summary>More filters</summary>
+        <form class="filters" id="filters">
+          <label>Start date<input id="from" type="date"></label>
+          <label>End date<input id="to" type="date"></label>
+          <label>Person / supplier<select id="person"><option value="">All people and suppliers</option></select></label>
+          <label>Expense category<select id="category"><option value="">All categories</option></select></label>
+          <button type="reset">Clear filters</button>
+        </form>
+      </details>
+    </div>
+    <section class="metrics" aria-label="Expense overview">
+      <div class="metric key-metric"><span>Total expenses</span><strong id="total"></strong></div>
+      <div class="metric"><span>Transactions</span><strong id="count"></strong></div>
+      <div class="metric"><span>Largest category</span><strong id="top"></strong></div>
+      <div class="metric"><span>Security Guard Wages &amp; Advances</span><strong id="guard"></strong></div>
+    </section>
+    <div class="grid">
+      <section class="panel"><h2>Expense breakdown</h2><div class="pie-wrap"><div id="pie" class="pie" role="img" aria-label="Donut chart of expenses by category"></div><div id="legend" class="legend"></div></div></section>
+      <section class="panel"><h2>Expenses by month</h2><div class="chart-body" id="months"></div></section>
+      <section class="panel"><h2>Expenses by category</h2><div class="chart-body" id="bars"></div></section>
+      <section class="panel"><h2>Top people and suppliers</h2><div class="chart-body" id="people"></div></section>
+    </div>
+    <button class="primary view-transactions" id="view-transactions" type="button">View all transactions</button>
+  </div>
 </main>
+<dialog id="entry-dialog" class="entry-dialog" aria-labelledby="entry-title">
+  <form method="dialog" class="dialog-heading">
+    <h2 id="entry-title">Add New Entry</h2>
+    <button type="submit">Close</button>
+  </form>
+  <p id="entry-description" class="muted" hidden></p>
+  <p>The entry form will be added later.</p>
+</dialog>
+<dialog id="transaction-dialog" class="transaction-dialog" aria-labelledby="transaction-title">
+  <form method="dialog" class="dialog-heading">
+    <h2 id="transaction-title">Transactions</h2>
+    <button type="submit">Close</button>
+  </form>
+  <div class="transaction-tools">
+    <label for="transaction-scope">Show</label>
+    <select id="transaction-scope">
+      <option value="all">All transactions</option>
+      <option value="filtered">Current filters</option>
+    </select>
+    <span class="muted" id="transaction-count"></span>
+  </div>
+  <ul id="entries" class="entries"></ul>
+  <nav class="pagination" aria-label="Transaction pages">
+    <button id="prev" type="button">Previous</button>
+    <span id="page-label" aria-live="polite"></span>
+    <button id="next" type="button">Next</button>
+  </nav>
+</dialog>
 <script>
   'use strict';
   const $ = id => document.getElementById(id);
@@ -46,6 +193,7 @@
   const colors = ['#216b58','#466bc4','#b55333','#7c569f','#bc7b16','#26838f','#745649','#55813e','#a14172','#65839b'];
   const pageSize = 20;
   let source = [], filtered = [], page = 0;
+  let selectedMonth = '', monthButtons = [];
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -95,24 +243,75 @@
     $('pie').style.background = stops.length ? 'conic-gradient('+stops.join(',')+')' : '#edf1ee';
     if (!total) legend.append(element('p','No positive expenses','muted'));
   }
-  function table() {
-    const count = Math.max(1,Math.ceil(filtered.length/pageSize)), body = $('entries');
-    body.replaceChildren();
-    filtered.slice(page*pageSize,(page+1)*pageSize).forEach(row => {
-      const tr = element('tr');
-      [dateFormat.format(new Date(row.date)),row.person,row.description,row.category,money(row.amount)].forEach(value => tr.append(element('td',value)));
-      if (row.remarks) tr.title = row.remarks;
-      body.append(tr);
+  function renderTransactions() {
+    const rows = $('transaction-scope').value === 'filtered' ? filtered : source;
+    const count = Math.max(1, Math.ceil(rows.length / pageSize)), list = $('entries');
+    page = Math.min(page, count - 1);
+    list.replaceChildren();
+    rows.slice(page * pageSize, (page + 1) * pageSize).forEach(row => {
+      const entry = element('li', null, 'transaction');
+      const top = element('div', null, 'transaction-top');
+      const actions = element('div', null, 'transaction-actions');
+      const edit = element('button', 'Edit', 'edit-transaction');
+      edit.type = 'button';
+      edit.setAttribute('aria-label', 'Edit transaction ' + row.row + ' for ' + row.person);
+      edit.addEventListener('click', () => openEntryDialog(row));
+      actions.append(element('strong', money(row.amount), 'value'), edit);
+      top.append(element('strong', row.person), actions);
+      const meta = dateFormat.format(new Date(row.date)) + ' · ' + row.category;
+      entry.append(top, element('p', meta, 'transaction-meta'));
+      if (row.description) entry.append(element('p', row.description));
+      if (row.remarks) entry.append(element('p', 'Remarks: ' + row.remarks, 'transaction-note'));
+      list.append(entry);
     });
-    if (!filtered.length) { const tr = element('tr'), td = element('td','No transactions match these filters.'); td.colSpan=5; tr.append(td); body.append(tr); }
-    $('prev').disabled = page===0; $('next').disabled = page+1>=count;
-    $('page-label').textContent = numberFormat.format(page+1)+' / '+numberFormat.format(count);
+    if (!rows.length) list.append(element('li', 'No transactions to display.', 'transaction muted'));
+    list.scrollTop = 0;
+    $('transaction-count').textContent = numberFormat.format(rows.length) + ' transactions';
+    $('prev').disabled = page === 0;
+    $('next').disabled = page + 1 >= count;
+    $('page-label').textContent = numberFormat.format(page + 1) + ' / ' + numberFormat.format(count);
   }
+
+  function openEntryDialog(row) {
+    $('entry-title').textContent = row ? 'Edit transaction' : 'Add New Entry';
+    $('entry-description').textContent = row
+      ? row.person + ' · ' + dateFormat.format(new Date(row.date)) + ' · ' + money(row.amount)
+      : '';
+    $('entry-description').hidden = !row;
+    $('entry-dialog').showModal();
+  }
+
+  function formatMonth(month) {
+    return monthFormat.format(new Date(month + '-01'));
+  }
+
+  function chooseMonth(month) {
+    selectedMonth = month;
+    $('from').value = '';
+    $('to').value = '';
+    render();
+  }
+
+  function buildMonthFilters() {
+    const months = [...new Set(source.map(row => row.date.slice(0, 7)))].sort().reverse();
+    if (!months.includes(selectedMonth)) selectedMonth = '';
+    const choices = [['', 'All months'], ...months.map(month => [month, formatMonth(month)])];
+    monthButtons = choices.map(([month, label]) => {
+      const control = element('button', label);
+      control.type = 'button';
+      control.addEventListener('click', () => chooseMonth(month));
+      return [month, control];
+    });
+    $('quick-filters').replaceChildren(...monthButtons.map(([, control]) => control));
+  }
+
   function render() {
     const from = $('from').value, to = $('to').value, person = $('person').value, category = $('category').value;
     $('to').setCustomValidity(from && to && from>to ? 'The end date must be on or after the start date.' : '');
-    filtered = source.filter(row => (!from||row.date>=from)&&(!to||row.date<=to)&&(!person||row.person===person)&&(!category||row.category===category));
-    filtered.sort((a,b) => b.date.localeCompare(a.date)||b.row-a.row);
+    monthButtons.forEach(([month, button]) => button.setAttribute('aria-pressed', String(month === selectedMonth && (month !== '' || (!from && !to)))));
+    filtered = source.filter(row => (!selectedMonth || row.date.startsWith(selectedMonth + '-'))
+      && (!from || row.date >= from) && (!to || row.date <= to)
+      && (!person || row.person === person) && (!category || row.category === category));
     const descending = (a,b) => b[1]-a[1];
     const categories = totals(filtered,row=>row.category).sort(descending);
     $('total').textContent = money(filtered.reduce((sum,row)=>sum+row.amount,0));
@@ -120,9 +319,9 @@
     $('top').textContent = categories[0]?.[0] || '—';
     $('guard').textContent = money(new Map(categories).get('Security Guard Wages & Advances')||0);
     bars('bars',categories,undefined,key=>choose('category',key)); pie(categories);
-    bars('months',totals(filtered,row=>row.date.slice(0,7)).sort(([a],[b])=>a.localeCompare(b)),key=>monthFormat.format(new Date(key+'-01')));
+    bars('months',totals(filtered,row=>row.date.slice(0,7)).sort(([a],[b])=>a.localeCompare(b)),formatMonth,chooseMonth);
     bars('people',totals(filtered,row=>row.person).sort(descending).slice(0,8),undefined,key=>choose('person',key));
-    page=0; table();
+    if ($('transaction-dialog').open) renderTransactions();
   }
   const DEPLOYMENT_URL = 'https://script.google.com/macros/s/AKfycbxDJwLASN0kJQatuXl6N_v2Rxf2WDjQbCWiHKXdo5pIKcEHqtOezSXZOWyl5FOOuVDg/exec';
   let activeRequest = null;
@@ -208,7 +407,8 @@
     }
 
     const result = data.result;
-    source = result.rows;
+    source = result.rows.slice().sort((a, b) => b.date.localeCompare(a.date) || b.row - a.row);
+    buildMonthFilters();
     choices('person', 'All people and suppliers', source.map(row => row.person));
     choices('category', 'All categories', source.map(row => row.category));
     $('report').hidden = false;
@@ -221,9 +421,24 @@
   $('refresh').addEventListener('click', () => load());
   $('connect').addEventListener('click', () => load(true));
   $('filters').addEventListener('submit',event=>event.preventDefault());
-  $('filters').addEventListener('change',render);
-  $('filters').addEventListener('reset',()=>setTimeout(render,0));
-  $('prev').addEventListener('click',()=>{page--;table();}); $('next').addEventListener('click',()=>{page++;table();});
+  $('filters').addEventListener('change', event => {
+    if (event.target.id === 'from' || event.target.id === 'to') selectedMonth = '';
+    render();
+  });
+  $('filters').addEventListener('reset', () => {
+    selectedMonth = '';
+    setTimeout(render, 0);
+  });
+  $('add-entry').addEventListener('click', () => openEntryDialog());
+  $('view-transactions').addEventListener('click', () => {
+    $('transaction-scope').value = 'all';
+    page = 0;
+    renderTransactions();
+    $('transaction-dialog').showModal();
+  });
+  $('transaction-scope').addEventListener('change', () => { page = 0; renderTransactions(); });
+  $('prev').addEventListener('click', () => { page--; renderTransactions(); });
+  $('next').addEventListener('click', () => { page++; renderTransactions(); });
   load();
 </script>
 </body>
