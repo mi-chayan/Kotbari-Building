@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mili Building Expenses</title>
+  <style>
+    :root{color-scheme:light;--ink:#192f28;--muted:#4f665d;--line:#dce5df;--paper:#fff;--wash:#f2f5f2;--accent:#20624e}*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1360px;margin:auto;padding:clamp(14px,3vw,36px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,39px);line-height:1.2}h2{font-size:18px;margin-bottom:12px}.muted,#status{color:var(--muted)}#status{min-height:23px;margin:10px 0}.panel,.metric{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}.filters,.metrics,.grid{display:grid;gap:12px}.filters{grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}.metric span{display:block;color:var(--muted)}.metric strong{font-size:clamp(18px,2.6vw,26px);display:block;overflow-wrap:anywhere}.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-bottom:12px}.grid .panel{min-width:0}.wide{grid-column:1/-1}label{display:grid;gap:4px;font-weight:600}select,input,button{font:inherit;color:inherit;border:1px solid #a7baaf;border-radius:7px;padding:8px;background:white;min-width:0;width:100%}button{width:auto;cursor:pointer;color:var(--accent);font-weight:650}button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){background:#e7f3ed}:focus-visible{outline:3px solid #23806a;outline-offset:2px}.chart-body{display:grid;gap:8px}.bar-row{display:grid;grid-template-columns:minmax(115px,1.2fr) minmax(42px,1fr) auto;gap:9px;align-items:center;font-size:13px}.bar-row button{padding:2px 0;border:0;text-align:left;color:inherit;overflow-wrap:anywhere}.track{height:9px;background:#edf1ee;border-radius:5px}.fill{height:100%;border-radius:5px;background:#39846e}.value{font-variant-numeric:tabular-nums;white-space:nowrap}.pie-wrap{display:grid;grid-template-columns:minmax(105px,160px) minmax(0,1fr);align-items:start;gap:12px}.pie{width:100%;aspect-ratio:1;border-radius:50%;position:relative}.pie::after{position:absolute;content:'';inset:26%;background:white;border-radius:50%}.legend{display:grid;gap:3px}.legend button{border:0;padding:3px;text-align:left;display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:12px;color:inherit}.dot{height:8px;width:8px;border-radius:50%}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eaf0ec}th:first-child,td:first-child,th:last-child,td:last-child{white-space:nowrap}th:last-child,td:last-child{text-align:right}.pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:12px}[hidden]{display:none!important}@media(max-width:850px){.filters,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}@media(max-width:440px){.pie-wrap{grid-template-columns:1fr}.pie{width:125px;margin:auto}.bar-row{grid-template-columns:minmax(75px,1.2fr) minmax(30px,.7fr) auto}.panel,.metric{padding:12px}}
+  .header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}</style>
+</head>
+<body>
+<main>
+  <header><div><p class="muted">Kotbari · Construction Expenses</p><h1>Mili Building</h1></div><div class="header-actions"><button id="refresh" type="button">Refresh expenses</button><button id="connect" type="button" hidden>Connect with Google</button></div></header>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="report" hidden>
+    <form class="panel filters" id="filters">
+      <label>Start date<input id="from" type="date"></label>
+      <label>End date<input id="to" type="date"></label>
+      <label>Person / supplier<select id="person"><option value="">All people and suppliers</option></select></label>
+      <label>Expense category<select id="category"><option value="">All categories</option></select></label>
+      <button type="reset">Clear filters</button>
+    </form>
+    <section class="metrics" aria-label="Expense overview">
+      <div class="metric"><span>Total expenses</span><strong id="total"></strong></div>
+      <div class="metric"><span>Transactions</span><strong id="count"></strong></div>
+      <div class="metric"><span>Largest category</span><strong id="top"></strong></div>
+      <div class="metric"><span>Security Guard Wages & Advances</span><strong id="guard"></strong></div>
+    </section>
+    <div class="grid">
+      <section class="panel"><h2>Expenses by category</h2><div class="chart-body" id="bars"></div></section>
+      <section class="panel"><h2>Expense breakdown</h2><div class="pie-wrap"><div id="pie" class="pie" role="img" aria-label="Donut chart of expenses by category"></div><div id="legend" class="legend"></div></div></section>
+      <section class="panel"><h2>Expenses by month</h2><div class="chart-body" id="months"></div></section>
+      <section class="panel"><h2>Top people and suppliers by expenses</h2><div class="chart-body" id="people"></div></section>
+      <section class="panel wide"><h2>Transactions</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Payee</th><th>Description</th><th>Category</th><th>Amount</th></tr></thead><tbody id="entries"></tbody></table></div><div class="pagination"><button id="prev" type="button">Previous</button><span id="page-label"></span><button id="next" type="button">Next</button></div></section>
+    </div>
+  </div>
+</main>
+<script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const numberFormat = new Intl.NumberFormat('en-BD', {maximumFractionDigits:2});
+  const pct = new Intl.NumberFormat('en-BD', {style:'percent',maximumFractionDigits:1});
+  const dateFormat = new Intl.DateTimeFormat('en-BD',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const monthFormat = new Intl.DateTimeFormat('en-BD',{month:'short',year:'numeric',timeZone:'UTC'});
+  const money = value => 'BDT ' + numberFormat.format(value);
+  const colors = ['#216b58','#466bc4','#b55333','#7c569f','#bc7b16','#26838f','#745649','#55813e','#a14172','#65839b'];
+  const pageSize = 20;
+  let source = [], filtered = [], page = 0;
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function totals(rows, group) {
+    const result = new Map();
+    rows.forEach(row => { const key = group(row); result.set(key,(result.get(key)||0)+row.amount); });
+    return [...result];
+  }
+  function choices(id, fallback, values) {
+    const select = $(id), previous = select.value;
+    const ordered = [...new Set(values)].sort((a,b) => a.localeCompare(b,'en'));
+    select.replaceChildren(new Option(fallback,''), ...ordered.map(value => new Option(value,value)));
+    if (ordered.includes(previous)) select.value = previous;
+  }
+  function choose(id, value) { $(id).value = value; render(); }
+  function bars(id, values, label = key => key, action) {
+    const root = $(id), max = Math.max(0,...values.map(([, value]) => Math.abs(value)));
+    root.replaceChildren();
+    if (!values.length) { root.append(element('p','No transactions','muted')); return; }
+    values.forEach(([key, value]) => {
+      const line = element('div',null,'bar-row'), title = element(action?'button':'span',label(key));
+      if (action) { title.type = 'button'; title.addEventListener('click',() => action(key)); }
+      const track = element('div',null,'track'), fill = element('div',null,'fill');
+      fill.style.width = (max ? Math.abs(value)/max*100 : 0) + '%';
+      track.append(fill);
+      line.append(title,track,element('span',money(value),'value'));
+      root.append(line);
+    });
+  }
+  function pie(categories) {
+    const groups = categories.filter(([,value]) => value > 0);
+    const total = groups.reduce((sum,[,value]) => sum+value,0);
+    const legend = $('legend'); legend.replaceChildren();
+    let start = 0;
+    const stops = groups.map(([label,value],i) => {
+      const color = colors[i%colors.length], end = start+value/total*100;
+      const item = element('button'), dot = element('span',null,'dot');
+      item.type = 'button'; dot.style.backgroundColor = color;
+      item.append(dot,element('span',label),element('span',pct.format(value/total)));
+      item.addEventListener('click',() => choose('category',label)); legend.append(item);
+      const stop = color+' '+start+'% '+end+'%'; start = end; return stop;
+    });
+    $('pie').style.background = stops.length ? 'conic-gradient('+stops.join(',')+')' : '#edf1ee';
+    if (!total) legend.append(element('p','No positive expenses','muted'));
+  }
+  function table() {
+    const count = Math.max(1,Math.ceil(filtered.length/pageSize)), body = $('entries');
+    body.replaceChildren();
+    filtered.slice(page*pageSize,(page+1)*pageSize).forEach(row => {
+      const tr = element('tr');
+      [dateFormat.format(new Date(row.date)),row.person,row.description,row.category,money(row.amount)].forEach(value => tr.append(element('td',value)));
+      if (row.remarks) tr.title = row.remarks;
+      body.append(tr);
+    });
+    if (!filtered.length) { const tr = element('tr'), td = element('td','No transactions match these filters.'); td.colSpan=5; tr.append(td); body.append(tr); }
+    $('prev').disabled = page===0; $('next').disabled = page+1>=count;
+    $('page-label').textContent = numberFormat.format(page+1)+' / '+numberFormat.format(count);
+  }
+  function render() {
+    const from = $('from').value, to = $('to').value, person = $('person').value, category = $('category').value;
+    $('to').setCustomValidity(from && to && from>to ? 'The end date must be on or after the start date.' : '');
+    filtered = source.filter(row => (!from||row.date>=from)&&(!to||row.date<=to)&&(!person||row.person===person)&&(!category||row.category===category));
+    filtered.sort((a,b) => b.date.localeCompare(a.date)||b.row-a.row);
+    const descending = (a,b) => b[1]-a[1];
+    const categories = totals(filtered,row=>row.category).sort(descending);
+    $('total').textContent = money(filtered.reduce((sum,row)=>sum+row.amount,0));
+    $('count').textContent = numberFormat.format(filtered.length);
+    $('top').textContent = categories[0]?.[0] || '—';
+    $('guard').textContent = money(new Map(categories).get('Security Guard Wages & Advances')||0);
+    bars('bars',categories,undefined,key=>choose('category',key)); pie(categories);
+    bars('months',totals(filtered,row=>row.date.slice(0,7)).sort(([a],[b])=>a.localeCompare(b)),key=>monthFormat.format(new Date(key+'-01')));
+    bars('people',totals(filtered,row=>row.person).sort(descending).slice(0,8),undefined,key=>choose('person',key));
+    page=0; table();
+  }
+  const DEPLOYMENT_URL = 'https://script.google.com/macros/s/AKfycbxDJwLASN0kJQatuXl6N_v2Rxf2WDjQbCWiHKXdo5pIKcEHqtOezSXZOWyl5FOOuVDg/exec';
+  let activeRequest = null;
+
+  function cancelRequest() {
+    if (!activeRequest) return;
+    clearTimeout(activeRequest.timer);
+    activeRequest.frame?.remove();
+    if (activeRequest.popup && !activeRequest.popup.closed) activeRequest.popup.close();
+    activeRequest = null;
+  }
+
+  function load(usePopup = false) {
+    cancelRequest();
+    if (location.protocol !== 'https:') {
+      $('status').textContent = 'Open this dashboard from your HTTPS GitHub Pages URL.';
+      return;
+    }
+    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+    const url = new URL(DEPLOYMENT_URL);
+    url.searchParams.set('origin', location.origin);
+    url.searchParams.set('nonce', nonce);
+    url.searchParams.set('mode', usePopup ? 'popup' : 'frame');
+    const request = { nonce };
+    activeRequest = request;
+    $('refresh').disabled = true;
+    $('connect').hidden = true;
+    $('status').textContent = 'Connecting to Google Sheets…';
+
+    if (usePopup) {
+      request.popup = window.open(url.href, '_blank', 'popup,width=560,height=680');
+      if (!request.popup) {
+        cancelRequest();
+        $('refresh').disabled = false;
+        $('connect').hidden = false;
+        $('status').textContent = 'Allow pop-ups for this site and try Connect with Google again.';
+        return;
+      }
+    } else {
+      request.frame = document.createElement('iframe');
+      request.frame.hidden = true;
+      request.frame.title = 'Google Sheets connection';
+      request.frame.src = url.href;
+      document.body.append(request.frame);
+    }
+
+    request.timer = setTimeout(() => {
+      if (activeRequest !== request) return;
+      $('refresh').disabled = false;
+      $('connect').hidden = false;
+      $('status').textContent = usePopup
+        ? 'Finish signing in to Google in the connection window. If the dashboard does not refresh, select Refresh expenses.'
+        : 'Google sign-in may be required. Select Connect with Google to open a connection window.';
+    }, usePopup ? 25000 : 8000);
+  }
+
+  function isGoogleOrigin(origin) {
+    if (origin === 'https://script.google.com') return true;
+    return origin.startsWith('https://') && /^[a-z0-9-]+[.]googleusercontent[.]com$/.test(origin.slice(8));
+  }
+
+  window.addEventListener('message', event => {
+    const request = activeRequest;
+    const data = event.data;
+    if (!request || !data || data.type !== 'mili-construction-expenses' || data.nonce !== request.nonce
+      || !isGoogleOrigin(event.origin)) return;
+
+    if (request.peer && request.peer !== event.source) return;
+    if (data.ready === true) {
+      if (!event.source || request.peer) return;
+      request.peer = event.source;
+      request.peer.postMessage({ type: 'mili-construction-request', nonce: request.nonce }, event.origin);
+      return;
+    }
+
+    if (!data.error && !request.peer) return;
+    cancelRequest();
+    $('refresh').disabled = false;
+    if (data.error || !Array.isArray(data.result?.rows)) {
+      $('report').hidden = true;
+      $('status').textContent = data.error || 'The connection did not return expenses.';
+      return;
+    }
+
+    const result = data.result;
+    source = result.rows;
+    choices('person', 'All people and suppliers', source.map(row => row.person));
+    choices('category', 'All categories', source.map(row => row.category));
+    $('report').hidden = false;
+    $('status').textContent = result.invalid
+      ? numberFormat.format(result.invalid) + ' rows have an invalid date or amount.'
+      : 'Source: Google Sheets · Construction';
+    render();
+  });
+
+  $('refresh').addEventListener('click', () => load());
+  $('connect').addEventListener('click', () => load(true));
+  $('filters').addEventListener('submit',event=>event.preventDefault());
+  $('filters').addEventListener('change',render);
+  $('filters').addEventListener('reset',()=>setTimeout(render,0));
+  $('prev').addEventListener('click',()=>{page--;table();}); $('next').addEventListener('click',()=>{page++;table();});
+  load();
+</script>
+</body>
+</html>
