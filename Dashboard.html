@@ -46,9 +46,6 @@
     .add-entry span:first-child { font-size: 18px; line-height: 1; }
     .panel, .metric { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
     .filter-panel { padding: 8px 10px; }
-    .quick-filters { display: flex; gap: 6px; overflow-x: auto; padding: 4px 3px 7px; scrollbar-width: thin; }
-    .quick-filters button { flex-shrink: 0; white-space: nowrap; padding: 5px 10px; min-height: 40px; font-size: 12px; border-color: var(--line); border-radius: 20px; }
-    .quick-filters button[aria-pressed="true"] { background: #dcece3; border-color: #789f8e; color: #194f3e; }
     details { border-top: 1px solid var(--line); }
     summary { cursor: pointer; width: fit-content; min-height: 36px; padding: 8px 2px 4px; font-size: 13px; font-weight: 650; color: var(--accent); }
     .filters, .metrics, .grid { display: grid; gap: 8px; }
@@ -65,7 +62,7 @@
     .grid .panel { min-width: 0; }
     .chart-body { display: grid; gap: 5px; }
     .bar-row { display: grid; grid-template-columns: minmax(82px, 1.4fr) minmax(28px, 1fr) auto; align-items: center; gap: 7px; font-size: 12px; }
-    .bar-row button { min-height: 28px; padding: 2px 0; border: 0; text-align: left; color: inherit; overflow-wrap: anywhere; }
+    .bar-label { padding: 2px 0; overflow-wrap: anywhere; }
     .track { height: 8px; background: #edf1ee; border-radius: 5px; }
     .fill { height: 100%; border-radius: 5px; background: #39846e; }
     .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -73,7 +70,7 @@
     .pie { width: clamp(106px, 32vw, 145px); aspect-ratio: 1; border-radius: 50%; position: relative; margin-inline: auto; }
     .pie::after { position: absolute; content: ''; inset: 26%; background: white; border-radius: 50%; }
     .legend { display: grid; gap: 2px; }
-    .legend button { border: 0; padding: 4px; text-align: left; display: grid; grid-template-columns: 9px minmax(0,1fr) auto; gap: 6px; align-items: center; font-size: 12px; min-height: 26px; color: inherit; }
+    .legend-item { border: 0; padding: 4px; text-align: left; display: grid; grid-template-columns: 9px minmax(0,1fr) auto; gap: 6px; align-items: center; font-size: 12px; min-height: 26px; color: inherit; }
     .dot { height: 8px; width: 8px; border-radius: 50%; }
     .view-transactions { width: 100%; min-height: 46px; margin-bottom: 14px; }
     dialog {
@@ -133,8 +130,6 @@
     #connection { margin:8px 0; }
     .connection #status { min-height:0; }
     .filter-panel { margin-top:10px; background:#e8edff; border-color:#ccd5f2; }
-    .quick-filters button { background:#fbfcff; border-color:#ccd5ed; color:#263674; }
-    .quick-filters button[aria-pressed="true"] { background:#394bc4; border-color:#394bc4; color:white; }
     .filter-panel details { border-color:#ccd5f2; }
     .metrics { grid-template-columns:minmax(0,1fr) auto; gap:8px; }
     .key-metric { background:linear-gradient(115deg,#1d2c63,#4557bf); border:0; color:#fff; padding:13px 14px; }
@@ -157,7 +152,6 @@
       .chart-heading { position:sticky; top:var(--header-height); z-index:2; }
     }
     .bar-row .track { height:9px; background:var(--panel-tint); }
-    .bar-row button { min-height:31px; }
     .month-columns {
       display:grid; grid-auto-flow:column; grid-auto-columns:minmax(45px,1fr); gap:6px;
       overflow-x:auto; padding:3px 3px 9px; scrollbar-width:thin;
@@ -169,6 +163,10 @@
     .transaction-tools label, .expense-form label { display:grid; gap:4px; font-weight:600; font-size:13px; }
     .transaction-tools input, .transaction-tools select, .expense-form input, .expense-form textarea { width:100%; min-width:0; font-size:16px; }
     .transaction-tools #transaction-count { grid-column:1/-1; font-size:12px; }
+    .month-period { color:var(--muted); font-size:.76em; font-weight:500; }
+    .month-column[aria-pressed="true"] { background:#e9edff; box-shadow:inset 0 0 0 2px #485acc; color:#233891; }
+    .month-column[aria-pressed="true"] .month-track { background:#e0e7ff; }
+    .month-column[aria-pressed="true"] .month-fill { background:linear-gradient(#667be9,#374bbd); }
     .transaction { border:1px solid #d7dff2; border-left:4px solid var(--transaction-tone,#4655c2); background:var(--transaction-bg,#f5f6ff); border-radius:9px; padding:9px; margin-bottom:7px; }
     .transaction-actions { align-items:center; }
     .edit-transaction { color:#293d9a; background:#fff; min-height:36px; }
@@ -211,7 +209,6 @@
   </div>
   <div id="report" hidden>
     <div class="panel filter-panel">
-      <div class="quick-filters" role="group" aria-label="Filter by month" id="quick-filters"></div>
       <details id="filter-details">
         <summary>More filters</summary>
         <form class="filters" id="filters">
@@ -228,10 +225,10 @@
       <div class="metric transaction-metric"><span>Transactions</span><strong id="count"></strong></div>
     </section>
     <div class="grid">
-      <section class="panel chart-breakdown"><h2 class="chart-heading">Expense breakdown</h2><div class="pie-wrap"><div id="pie" class="pie" role="img" aria-label="Donut chart of expenses by category"></div><div id="legend" class="legend"></div></div></section>
-      <section class="panel chart-month"><h2 class="chart-heading">Expenses by month</h2><div class="month-columns" id="months"></div></section>
-      <section class="panel chart-category"><h2 class="chart-heading">Expenses by category</h2><div class="chart-body" id="bars"></div></section>
-      <section class="panel chart-people"><h2 class="chart-heading">Top people and suppliers</h2><div class="chart-body" id="people"></div></section>
+      <section class="panel chart-month"><h2 class="chart-heading">Expenses by month <span class="month-period" id="now-showing" role="status" hidden></span></h2><div class="month-columns" id="months"></div></section>
+      <section class="panel chart-breakdown"><h2 class="chart-heading">Expense breakdown <span id="breakdown-period" class="month-period" hidden></span></h2><div class="pie-wrap"><div id="pie" class="pie" role="img" aria-label="Donut chart of expenses by category"></div><div id="legend" class="legend"></div></div></section>
+      <section class="panel chart-category"><h2 class="chart-heading">Expenses by category <span id="category-period" class="month-period" hidden></span></h2><div class="chart-body" id="bars"></div></section>
+      <section class="panel chart-people"><h2 class="chart-heading">Top people and suppliers <span id="people-period" class="month-period" hidden></span></h2><div class="chart-body" id="people"></div></section>
     </div>
     <button class="primary view-transactions" id="view-transactions" type="button">View all transactions</button>
   </div>
@@ -298,10 +295,18 @@
   const pct = new Intl.NumberFormat('en-BD', {style:'percent',maximumFractionDigits:1});
   const dateFormat = new Intl.DateTimeFormat('en-BD',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const monthFormat = new Intl.DateTimeFormat('en-BD',{month:'short',year:'numeric',timeZone:'UTC'});
+  const selectedMonthFormat = new Intl.DateTimeFormat('en-BD',{month:'long',year:'numeric',timeZone:'UTC'});
   const money = value => 'BDT ' + numberFormat.format(value);
   const chartColors = ['#4154c5','#8872bc','#407db8','#af622d','#be6485','#477586','#936cb4','#486dce','#bb754f','#4b6580'];
   const cardColors = ['#f1f4ff','#f1eafa','#eaf4ff','#fff0e3','#fcebf2','#e9f2f5','#f5ecfb','#eaf0ff','#fcf0e8','#eff3f8'];
-  const compactAmount = new Intl.NumberFormat('en-BD', {notation:'compact',maximumFractionDigits:1});
+  function compactAmount(amount) {
+    const absolute = Math.abs(amount);
+    if (absolute < 1000) return numberFormat.format(amount);
+    const lakh = absolute >= 100000;
+    const unit = lakh ? 100000 : 1000;
+    const value = Math.floor(absolute * 10 / unit) / 10;
+    return numberFormat.format(amount < 0 ? -value : value) + (lakh ? 'L' : 'K');
+  }
 
   function categoryColor(key) {
     return [...key].reduce((value, character) => (value + character.charCodeAt(0)) % chartColors.length, 0);
@@ -311,6 +316,7 @@
     const graph = $('months');
     const max = Math.max(0, ...values.map(([,amount]) => Math.abs(amount)));
     graph.replaceChildren();
+    monthBars.clear();
     if (!values.length) {
       graph.append(element('p', 'No transactions', 'muted'));
       return;
@@ -325,13 +331,15 @@
       const fill = element('span', null, 'month-fill');
       fill.style.height = max ? (Math.abs(amount) / max * 100) + '%' : '0%';
       track.append(fill);
-      button.append(element('span', compactAmount.format(amount)), track, element('span', formatMonth(month)));
+      button.append(element('span', compactAmount(amount)), track, element('span', formatMonth(month)));
+      monthBars.set(month, button);
       graph.append(button);
     });
   }
   const pageSize = 20;
   let source = [], filtered = [], page = 0;
-  let selectedMonth = '', monthButtons = [];
+  let selectedMonth = '';
+  const monthBars = new Map();
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -350,14 +358,12 @@
     select.replaceChildren(new Option(fallback,''), ...ordered.map(value => new Option(value,value)));
     if (ordered.includes(previous)) select.value = previous;
   }
-  function choose(id, value) { $(id).value = value; render(); }
-  function bars(id, values, label = key => key, action) {
+  function bars(id, values) {
     const root = $(id), max = Math.max(0,...values.map(([, value]) => Math.abs(value)));
     root.replaceChildren();
     if (!values.length) { root.append(element('p','No transactions','muted')); return; }
     values.forEach(([key, value]) => {
-      const line = element('div',null,'bar-row'), title = element(action?'button':'span',label(key));
-      if (action) { title.type = 'button'; title.addEventListener('click',() => action(key)); }
+      const line = element('div', null, 'bar-row'), title = element('span', key, 'bar-label');
       const track = element('div',null,'track'), fill = element('div',null,'fill');
       fill.style.width = (max ? Math.abs(value)/max*100 : 0) + '%';
       fill.style.background = chartColors[categoryColor(key)];
@@ -373,10 +379,10 @@
     let start = 0;
     const stops = groups.map(([label,value],i) => {
       const color = chartColors[i % chartColors.length], end = start+value/total*100;
-      const item = element('button'), dot = element('span',null,'dot');
-      item.type = 'button'; dot.style.backgroundColor = color;
-      item.append(dot,element('span',label),element('span',pct.format(value/total)));
-      item.addEventListener('click',() => choose('category',label)); legend.append(item);
+      const item = element('div', null, 'legend-item'), dot = element('span', null, 'dot');
+      dot.style.backgroundColor = color;
+      item.append(dot, element('span', label), element('span', pct.format(value / total)));
+      legend.append(item);
       const stop = color+' '+start+'% '+end+'%'; start = end; return stop;
     });
     $('pie').style.background = stops.length ? 'conic-gradient('+stops.join(',')+')' : '#edf1ee';
@@ -525,39 +531,43 @@
   }
 
   function chooseMonth(month) {
-    selectedMonth = month;
-    $('from').value = '';
-    $('to').value = '';
-    render();
+    selectedMonth = selectedMonth === month ? '' : month;
+    renderMonthDetails();
   }
 
-  function buildMonthFilters() {
-    const months = [...new Set(source.map(row => row.date.slice(0, 7)))].sort().reverse();
-    if (!months.includes(selectedMonth)) selectedMonth = '';
-    const choices = [['', 'All months'], ...months.map(month => [month, formatMonth(month)])];
-    monthButtons = choices.map(([month, label]) => {
-      const control = element('button', label);
-      control.type = 'button';
-      control.addEventListener('click', () => chooseMonth(month));
-      return [month, control];
-    });
-    $('quick-filters').replaceChildren(...monthButtons.map(([, control]) => control));
+  function renderMonthDetails() {
+    const period = selectedMonth ? selectedMonthFormat.format(new Date(selectedMonth + '-01')) : '';
+    $('now-showing').textContent = period ? 'Now showing ' + period + ' · Tap again to clear' : '';
+    $('now-showing').hidden = !period;
+    for (const id of ['breakdown-period', 'category-period', 'people-period']) {
+      $(id).textContent = period ? '(' + period + ')' : '';
+      $(id).hidden = !period;
+    }
+    for (const [month, button] of monthBars) {
+      button.setAttribute('aria-pressed', String(month === selectedMonth));
+    }
+    const rows = selectedMonth
+      ? filtered.filter(row => row.date.startsWith(selectedMonth + '-'))
+      : filtered;
+    const descending = (a, b) => b[1] - a[1];
+    const categories = totals(rows, row => row.category || 'Uncategorized').sort(descending);
+    pie(categories);
+    bars('bars', categories);
+    bars('people', totals(rows, row => row.person || 'Unassigned').sort(descending).slice(0, 8));
   }
 
   function render() {
     const from = $('from').value, to = $('to').value, person = $('person').value, category = $('category').value;
-    $('to').setCustomValidity(from && to && from>to ? 'The end date must be on or after the start date.' : '');
-    monthButtons.forEach(([month, button]) => button.setAttribute('aria-pressed', String(month === selectedMonth && (month !== '' || (!from && !to)))));
-    filtered = source.filter(row => (!selectedMonth || row.date.startsWith(selectedMonth + '-'))
-      && (!from || row.date >= from) && (!to || row.date <= to)
+    $('to').setCustomValidity(from && to && from > to ? 'The end date must be on or after the start date.' : '');
+    filtered = source.filter(row => (!from || row.date >= from) && (!to || row.date <= to)
       && (!person || row.person === person) && (!category || row.category === category));
-    const descending = (a,b) => b[1]-a[1];
-    const categories = totals(filtered,row=>row.category || 'Uncategorized').sort(descending);
-    $('total').textContent = money(filtered.reduce((sum,row)=>sum+row.amount,0));
+
+    $('total').textContent = money(filtered.reduce((sum, row) => sum + row.amount, 0));
     $('count').textContent = numberFormat.format(filtered.length);
-    bars('bars',categories,undefined,key=>choose('category',key)); pie(categories);
-    monthChart(totals(filtered,row=>row.date.slice(0,7)).sort(([a],[b])=>a.localeCompare(b)));
-    bars('people',totals(filtered,row=>row.person || 'Unassigned').sort(descending).slice(0,8),undefined,key=>choose('person',key === 'Unassigned' ? '' : key));
+    const months = totals(filtered, row => row.date.slice(0, 7)).sort(([left], [right]) => left.localeCompare(right));
+    monthChart(months);
+    if (!monthBars.has(selectedMonth)) selectedMonth = '';
+    renderMonthDetails();
     if ($('transaction-dialog').open) renderTransactions();
   }
   const DEPLOYMENT_URL = 'https://script.google.com/macros/s/AKfycbxDJwLASN0kJQatuXl6N_v2Rxf2WDjQbCWiHKXdo5pIKcEHqtOezSXZOWyl5FOOuVDg/exec';
@@ -622,7 +632,6 @@
   function showSnapshot(result, fresh) {
     source = result.rows.slice().sort((a, b) => b.date.localeCompare(a.date) || b.row - a.row);
     setWriteAccess(fresh && result.writable === true);
-    buildMonthFilters();
     choices('person', 'All people and suppliers', source.map(row => row.person));
     choices('category', 'All categories', source.map(row => row.category));
     refreshHistoryFilters();
@@ -770,10 +779,7 @@
   $('refresh').addEventListener('click', () => load());
   $('connect').addEventListener('click', () => load(true));
   $('filters').addEventListener('submit',event=>event.preventDefault());
-  $('filters').addEventListener('change', event => {
-    if (event.target.id === 'from' || event.target.id === 'to') selectedMonth = '';
-    render();
-  });
+  $('filters').addEventListener('change', render);
   $('filters').addEventListener('reset', () => {
     selectedMonth = '';
     setTimeout(render, 0);

@@ -45,3 +45,7 @@ The five-floor plan, roof slabs through the third floor, and second-floor work i
 - The dashboard shows Loading… while an authorized refresh runs and a small Up to date check once it succeeds. Temporary failures can show the last saved view. An explicit authorization failure hides the ledger and clears the browser snapshot.
 - The latest successful ledger is cached for up to 30 minutes in the authenticated Apps Script user cache and in the current browser session. The static service worker caches only the public app shell. Writes remain disabled until a fresh authorized response succeeds.
 - Publish Dashboard.html and sw.js to GitHub. Place Code.gs and appsscript.json in Apps Script only. Tests simulated authorization, cached startup, and a fresh replacement; the modified deployment has not been published.
+
+## Monthly chart interaction
+
+Expenses by month appears first and is the only interactive chart. Selecting a month keeps all monthly bars visible and limits the three subsequent charts to that month. Selecting the active bar again clears it. More filters still applies independently, and the transaction popup retains its own filters. Monthly bar labels use K for thousands and L for lakhs. Publish Dashboard.html and sw.js together for this change.
