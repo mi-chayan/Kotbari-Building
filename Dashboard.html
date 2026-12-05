@@ -185,6 +185,15 @@
     .install-area button { border-color:#d2daf1; background:#e9edff; color:#2c3c97; }
     .install-area p { font-size:12px; margin-top:5px; color:var(--muted); }
 
+    #status[data-state] { display: inline-flex; align-items: center; gap: 5px; }
+    #status[data-state="loading"]::before {
+      content: ''; width: 9px; height: 9px; border: 1px solid #b0bbec; border-top-color: #394bc4;
+      border-radius: 50%; animation: status-spin 800ms linear infinite;
+    }
+    #status[data-state="ready"]::before { content: '✓'; font-weight: 700; color: #20624e; }
+    #status[data-state="warning"] { color: #745124; }
+    @keyframes status-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #status[data-state="loading"]::before { animation: none; } }
   </style>
 </head>
 <body>
@@ -197,7 +206,7 @@
     </div>
   </header>
   <div class="connection" id="connection">
-    <div id="status" role="status" aria-live="polite"></div>
+    <div id="status" role="status" aria-live="polite" data-state="loading">Loading…</div>
     <button id="connect" type="button" hidden>Connect with Google</button>
   </div>
   <div id="report" hidden>
@@ -552,36 +561,112 @@
     if ($('transaction-dialog').open) renderTransactions();
   }
   const DEPLOYMENT_URL = 'https://script.google.com/macros/s/AKfycbxDJwLASN0kJQatuXl6N_v2Rxf2WDjQbCWiHKXdo5pIKcEHqtOezSXZOWyl5FOOuVDg/exec';
+  const SNAPSHOT_KEY = 'muzayyana:construction:v1:' + DEPLOYMENT_URL;
+  const SNAPSHOT_TTL = 30 * 60 * 1000;
   let activeRequest = null;
-  function cancelRequest() {
+  let visibleSnapshot = false;
+
+  function readSessionSnapshot() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SNAPSHOT_KEY));
+      if (saved && Date.now() - saved.time < SNAPSHOT_TTL && Array.isArray(saved.result?.rows)) return saved.result;
+      sessionStorage.removeItem(SNAPSHOT_KEY);
+    } catch (error) {
+      // The dashboard still works when browser storage is unavailable.
+    }
+    return null;
+  }
+
+  function rememberSnapshot(result) {
+    try {
+      sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({
+        time: Date.now(), result: { rows: result.rows, invalid: result.invalid }
+      }));
+    } catch (error) {
+      // A full or unavailable cache does not interrupt a successful read.
+    }
+  }
+
+  function clearSnapshot() {
+    try { sessionStorage.removeItem(SNAPSHOT_KEY); } catch (error) {}
+    visibleSnapshot = false;
+    source = [];
+    filtered = [];
+    setWriteAccess(false);
+    $('report').hidden = true;
+    if ($('transaction-dialog').open) $('transaction-dialog').close();
+  }
+
+  function cancelRequest(keepPopup = false) {
     if (!activeRequest) return;
     clearTimeout(activeRequest.timer);
     activeRequest.frame?.remove();
-    if (activeRequest.popup && !activeRequest.popup.closed) activeRequest.popup.close();
+    if (!keepPopup && activeRequest.popup && !activeRequest.popup.closed) activeRequest.popup.close();
     activeRequest = null;
   }
 
-  function setStatus(message) {
+  function setStatus(message, state = '') {
     $('status').textContent = message;
+    $('status').dataset.state = state;
     $('connection').hidden = !message && $('connect').hidden;
   }
 
-  function failedRequest(request, message) {
-    cancelRequest();
+  function setWriteAccess(allowed) {
+    canWrite = allowed;
+    $('add-entry').disabled = !allowed;
+    if ($('transaction-dialog').open) {
+      $('entries').querySelectorAll('.edit-transaction').forEach(button => { button.disabled = !allowed; });
+    }
+  }
+
+  function showSnapshot(result, fresh) {
+    source = result.rows.slice().sort((a, b) => b.date.localeCompare(a.date) || b.row - a.row);
+    setWriteAccess(fresh && result.writable === true);
+    buildMonthFilters();
+    choices('person', 'All people and suppliers', source.map(row => row.person));
+    choices('category', 'All categories', source.map(row => row.category));
+    refreshHistoryFilters();
+    visibleSnapshot = true;
+    $('report').hidden = false;
+    render();
+  }
+
+  function failedRequest(request, message, needsAuthorization = false, keepPopup = false) {
+    cancelRequest(keepPopup);
     $('refresh').disabled = false;
+    if (needsAuthorization) {
+      if (!request.write) clearSnapshot();
+      else setWriteAccess(false);
+      $('connect').hidden = Boolean(request.write);
+      setStatus('Sign-in required', 'warning');
+    }
+
     if (request.write) {
-      pendingWrite = null;
+      pendingWrite = needsAuthorization ? request.write : null;
       setSaving(false);
-      $('entry-status').textContent = message;
-    } else setStatus(message);
+      $('entry-connect').hidden = !needsAuthorization;
+      $('entry-status').textContent = needsAuthorization && keepPopup
+        ? 'Allow access in the Google window, then retry the save.'
+        : message;
+    } else {
+      setStatus(needsAuthorization
+        ? (keepPopup ? 'Allow access, then tap Refresh' : 'Sign-in required')
+        : (visibleSnapshot ? 'Showing last saved view' : message), 'warning');
+    }
   }
 
   function load(usePopup = false, write = null) {
     cancelRequest();
     if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
-      setStatus('Open this dashboard from its HTTPS address.');
+      setStatus('Open the HTTPS dashboard.', 'warning');
       return;
     }
+    if (navigator.onLine === false) {
+      setWriteAccess(false);
+      setStatus(visibleSnapshot ? 'Offline · Last saved view' : 'Offline', 'warning');
+      return;
+    }
+
     const nonce = requestId();
     const url = new URL(DEPLOYMENT_URL);
     url.searchParams.set('origin', location.origin);
@@ -595,41 +680,36 @@
     if (write) {
       pendingWrite = write;
       setSaving(true);
-      $('entry-status').textContent = 'Saving to Construction…';
-    } else setStatus('Connecting to Google Sheets…');
+      $('entry-status').textContent = 'Saving…';
+    } else setStatus('Loading…', 'loading');
 
     if (usePopup) {
       request.popup = window.open(url.href, '_blank', 'popup,width=560,height=680');
       if (!request.popup) {
-        failedRequest(request, 'Allow pop-ups for this site, then try again.');
-        if (write) {
-          pendingWrite = write;
-          $('entry-connect').hidden = false;
-        } else {
-          $('connect').hidden = false;
-          $('connection').hidden = false;
-        }
+        if (!write) $('connect').hidden = false;
+        failedRequest(request, 'Allow pop-ups and try again.', Boolean(write));
         return;
       }
     } else {
       request.frame = document.createElement('iframe');
       request.frame.hidden = true;
-      request.frame.title = 'Google Sheets connection';
+      request.frame.title = 'Dashboard connection';
       request.frame.src = url.href;
       document.body.append(request.frame);
     }
+
     request.timer = setTimeout(() => {
       if (activeRequest !== request) return;
       if (write) {
         $('entry-close').disabled = false;
         $('entry-connect').hidden = false;
-        $('entry-status').textContent = 'The save has not been confirmed. Connect with Google to retry the same save.';
+        $('entry-status').textContent = 'Still waiting. Reconnect to retry this save.';
       } else {
         $('refresh').disabled = false;
         $('connect').hidden = false;
-        setStatus('Google sign-in may be required.');
+        setStatus(visibleSnapshot ? 'Showing last saved view' : 'Could not refresh', 'warning');
       }
-    }, usePopup ? 25000 : 8000);
+    }, usePopup ? 25000 : 10000);
   }
 
   function isGoogleOrigin(origin) {
@@ -638,22 +718,18 @@
   }
 
   function acceptLedger(result, request) {
-    source = result.rows.slice().sort((a, b) => b.date.localeCompare(a.date) || b.row - a.row);
-    canWrite = result.writable === true;
-    $('add-entry').disabled = !canWrite;
-    buildMonthFilters();
-    choices('person', 'All people and suppliers', source.map(row => row.person));
-    choices('category', 'All categories', source.map(row => row.category));
-    refreshHistoryFilters();
-    $('report').hidden = false;
+    showSnapshot(result, true);
+    rememberSnapshot(result);
+    $('connect').hidden = true;
     if (request.write) {
       pendingWrite = null;
       setSaving(false);
       $('entry-dialog').close();
-      setStatus('Expense saved.');
-      setTimeout(() => { if ($('status').textContent === 'Expense saved.') setStatus(''); }, 2800);
-    } else setStatus(result.invalid ? numberFormat.format(result.invalid) + ' rows have an invalid date or amount.' : '');
-    render();
+      setStatus('Expense saved', 'ready');
+      setTimeout(() => {
+        if ($('status').textContent === 'Expense saved') setStatus('Up to date', 'ready');
+      }, 2800);
+    } else setStatus(result.invalid ? numberFormat.format(result.invalid) + ' rows need review' : 'Up to date', result.invalid ? 'warning' : 'ready');
   }
 
   window.addEventListener('message', event => {
@@ -661,23 +737,36 @@
     if (!request || !data || data.type !== 'mili-construction-expenses' || data.nonce !== request.nonce
       || !isGoogleOrigin(event.origin) || (request.peer && request.peer !== event.source)) return;
 
+    if (data.needsAuthorization === true || /^Google Sheets access failed/i.test(data.error || '')) {
+      failedRequest(request, 'Connect with Google to continue.', true, Boolean(request.popup));
+      return;
+    }
     if (data.ready === true) {
       if (!event.source || request.peer) return;
       request.peer = event.source;
-      request.peer.postMessage({ type: 'mili-construction-request', nonce: request.nonce, write: request.write }, event.origin);
+      request.peer.postMessage({
+        type: 'mili-construction-request', nonce: request.nonce, write: request.write,
+        preferCached: !request.write && !visibleSnapshot
+      }, event.origin);
       return;
     }
 
     if (!data.error && !request.peer) return;
     const error = data.error || data.result?.error;
     if (error || !Array.isArray(data.result?.rows)) {
-      failedRequest(request, error || 'The connection did not return expenses.');
+      if (!request.write) $('connect').hidden = false;
+      failedRequest(request, request.write && error ? error : 'Could not refresh');
+      return;
+    }
+    if (data.result.cached && !request.write) {
+      if (!visibleSnapshot) showSnapshot(data.result, false);
       return;
     }
     cancelRequest();
     $('refresh').disabled = false;
     acceptLedger(data.result, request);
   });
+
   $('refresh').addEventListener('click', () => load());
   $('connect').addEventListener('click', () => load(true));
   $('filters').addEventListener('submit',event=>event.preventDefault());
@@ -748,6 +837,8 @@
     }).observe(document.querySelector('.top'));
   }
 
+  const savedSnapshot = readSessionSnapshot();
+  if (savedSnapshot) showSnapshot(savedSnapshot, false);
   load();
 </script>
 </body>

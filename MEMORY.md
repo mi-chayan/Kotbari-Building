@@ -38,3 +38,10 @@ The five-floor plan, roof slabs through the third floor, and second-floor work i
 - The transaction popup has independent month, specific date, and editor filters with pagination. Mobile chart headings stick while their sections scroll; the Muzayyana Palace header remains at the top.
 - The standalone installation includes maskable 192px and 512px icons. The service worker caches static site assets only. Ledger reading and writing require connectivity and Google authorization.
 - Tested using simulated Google Sheets and browser sessions. The new files are ready locally; the user will publish the frontend and update Apps Script. No live expense was created or changed during development.
+
+## Loading indicator and authorization
+
+- Apps Script execution logs showed Version 3 failed in Session.getEffectiveUser because userinfo.email was missing. In Apps Script Project Settings, show the manifest, then use the oauthScopes from the supplied appsscript.json. Keep the existing deploy URL and select a new version. The signed-in user must grant Google access once if prompted. Use Execute as: User accessing the web app.
+- The dashboard shows Loading… while an authorized refresh runs and a small Up to date check once it succeeds. Temporary failures can show the last saved view. An explicit authorization failure hides the ledger and clears the browser snapshot.
+- The latest successful ledger is cached for up to 30 minutes in the authenticated Apps Script user cache and in the current browser session. The static service worker caches only the public app shell. Writes remain disabled until a fresh authorized response succeeds.
+- Publish Dashboard.html and sw.js to GitHub. Place Code.gs and appsscript.json in Apps Script only. Tests simulated authorization, cached startup, and a fresh replacement; the modified deployment has not been published.
