@@ -126,7 +126,15 @@
     .top .add-entry { font-size:12px; }
     .primary, .top .add-entry { color:white; background:#394bc4; border-color:#394bc4; }
     .primary:hover:not(:disabled), .top .add-entry:hover:not(:disabled) { background:#2535a1; }
-    .top #refresh { background:#e1e8fb; color:#263674; }
+    .top #refresh { background:#e1e8fb; color:#263674; transition:transform .15s ease,background-color .15s ease; }
+    .top #refresh:active:not(:disabled) { transform:scale(.94); }
+    .refresh-icon { display:inline-block; }
+    .top #refresh:disabled .refresh-icon { animation: status-spin 800ms linear infinite; }
+    .top .add-entry { transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease; box-shadow:0 2px 10px rgba(57,75,196,.35); }
+    .top .add-entry:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 4px 14px rgba(57,75,196,.45); }
+    .top .add-entry:active:not(:disabled) { transform:scale(.96); box-shadow:0 1px 4px rgba(57,75,196,.3); }
+    .top .add-entry span:first-child { transition:transform .15s ease; }
+    .top .add-entry:hover:not(:disabled) span:first-child { transform:rotate(90deg); }
     #connection { margin:8px 0; }
     .connection #status { min-height:0; }
     .filter-panel { margin-top:10px; background:#e8edff; border-color:#ccd5f2; }
@@ -152,6 +160,13 @@
       .chart-heading { position:sticky; top:var(--header-height); z-index:2; }
     }
     .bar-row .track { height:9px; background:var(--panel-tint); }
+    button.bar-row { all:unset; box-sizing:border-box; display:grid; grid-template-columns:minmax(82px,1.4fr) minmax(28px,1fr) auto; align-items:center; gap:7px; font-size:12px; width:100%; cursor:pointer; }
+    button.bar-row:hover { background:var(--panel-tint,#f2f5f2); border-radius:6px; }
+    button.legend-item { all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:9px minmax(0,1fr) auto; gap:6px; align-items:center; font-size:12px; min-height:26px; color:inherit; width:100%; text-align:left; }
+    button.legend-item:hover { background:#eef1ee; border-radius:4px; }
+    .chart-people .chart-body { max-height:320px; overflow-y:auto; }
+    .popup-filter { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; margin:2px 0 8px; background:#eef1ff; border-radius:8px; font-size:12px; color:#293d9a; }
+    .popup-filter button { min-height:30px; padding:3px 10px; font-size:11px; }
     .month-columns {
       display:grid; grid-auto-flow:column; grid-auto-columns:minmax(45px,1fr); gap:6px;
       overflow-x:auto; padding:3px 3px 9px; scrollbar-width:thin;
@@ -191,7 +206,10 @@
     #status[data-state="ready"]::before { content: '✓'; font-weight: 700; color: #20624e; }
     #status[data-state="warning"] { color: #745124; }
     @keyframes status-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { #status[data-state="loading"]::before { animation: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      #status[data-state="loading"]::before, .top #refresh:disabled .refresh-icon { animation: none; }
+      .top .add-entry, .top .add-entry span:first-child, .top #refresh { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -199,7 +217,7 @@
   <header class="top">
     <h1>Muzayyana Palace</h1>
     <div class="header-actions">
-      <button id="refresh" type="button">Refresh</button>
+      <button id="refresh" type="button"><span class="refresh-icon" aria-hidden="true">⟳</span> Refresh</button>
       <button class="primary add-entry" id="add-entry" type="button" disabled><span aria-hidden="true">+</span><span>Add New Entry</span></button>
     </div>
   </header>
@@ -228,7 +246,7 @@
       <section class="panel chart-month"><h2 class="chart-heading">Expenses by month <span class="month-period" id="now-showing" role="status" hidden></span></h2><div class="month-columns" id="months"></div></section>
       <section class="panel chart-breakdown"><h2 class="chart-heading">Expense breakdown <span id="breakdown-period" class="month-period" hidden></span></h2><div class="pie-wrap"><div id="pie" class="pie" role="img" aria-label="Donut chart of expenses by category"></div><div id="legend" class="legend"></div></div></section>
       <section class="panel chart-category"><h2 class="chart-heading">Expenses by category <span id="category-period" class="month-period" hidden></span></h2><div class="chart-body" id="bars"></div></section>
-      <section class="panel chart-people"><h2 class="chart-heading">Top people and suppliers <span id="people-period" class="month-period" hidden></span></h2><div class="chart-body" id="people"></div></section>
+      <section class="panel chart-people"><h2 class="chart-heading">People and suppliers <span id="people-period" class="month-period" hidden></span></h2><div class="chart-body" id="people"></div></section>
     </div>
     <button class="primary view-transactions" id="view-transactions" type="button">View all transactions</button>
   </div>
@@ -274,6 +292,10 @@
     <h2 id="transaction-title">Transactions</h2>
     <button type="submit">Close</button>
   </form>
+  <div class="popup-filter" id="popup-filter" hidden>
+    <span id="popup-filter-label"></span>
+    <button type="button" id="popup-filter-clear">Clear filter</button>
+  </div>
   <div class="transaction-tools">
     <label>Month<select id="history-month"><option value="">All months</option></select></label>
     <label>Specific date<input id="history-date" type="date"></label>
@@ -339,6 +361,7 @@
   const pageSize = 20;
   let source = [], filtered = [], page = 0;
   let selectedMonth = '';
+  let popupFilter = null;
   const monthBars = new Map();
 
   function element(tag, text, className) {
@@ -358,12 +381,13 @@
     select.replaceChildren(new Option(fallback,''), ...ordered.map(value => new Option(value,value)));
     if (ordered.includes(previous)) select.value = previous;
   }
-  function bars(id, values) {
+  function bars(id, values, onSelect) {
     const root = $(id), max = Math.max(0,...values.map(([, value]) => Math.abs(value)));
     root.replaceChildren();
     if (!values.length) { root.append(element('p','No transactions','muted')); return; }
     values.forEach(([key, value]) => {
-      const line = element('div', null, 'bar-row'), title = element('span', key, 'bar-label');
+      const line = element(onSelect ? 'button' : 'div', null, 'bar-row'), title = element('span', key, 'bar-label');
+      if (onSelect) { line.type = 'button'; line.addEventListener('click', () => onSelect(key)); }
       const track = element('div',null,'track'), fill = element('div',null,'fill');
       fill.style.width = (max ? Math.abs(value)/max*100 : 0) + '%';
       fill.style.background = chartColors[categoryColor(key)];
@@ -372,14 +396,15 @@
       root.append(line);
     });
   }
-  function pie(categories) {
+  function pie(categories, onSelect) {
     const groups = categories.filter(([,value]) => value > 0);
     const total = groups.reduce((sum,[,value]) => sum+value,0);
     const legend = $('legend'); legend.replaceChildren();
     let start = 0;
     const stops = groups.map(([label,value],i) => {
       const color = chartColors[i % chartColors.length], end = start+value/total*100;
-      const item = element('div', null, 'legend-item'), dot = element('span', null, 'dot');
+      const item = element(onSelect ? 'button' : 'div', null, 'legend-item'), dot = element('span', null, 'dot');
+      if (onSelect) { item.type = 'button'; item.addEventListener('click', () => onSelect(label)); }
       dot.style.backgroundColor = color;
       item.append(dot, element('span', label), element('span', pct.format(value / total)));
       legend.append(item);
@@ -398,20 +423,26 @@
       const color = categoryColor(row.category || 'Uncategorized');
       entry.style.setProperty('--transaction-tone', chartColors[color]);
       entry.style.setProperty('--transaction-bg', cardColors[color]);
-      const top = element('div', null, 'transaction-top');
-      const actions = element('div', null, 'transaction-actions');
-      const edit = element('button', 'Edit', 'edit-transaction');
-      edit.type = 'button';
-      edit.disabled = !canWrite;
-      edit.setAttribute('aria-label', 'Edit transaction ' + row.row + ' for ' + row.person);
-      edit.addEventListener('click', () => openEntryDialog(row));
-      actions.append(element('strong', money(row.amount), 'value'), edit);
-      top.append(element('strong', row.person || 'Unassigned'), actions);
-      const meta = dateFormat.format(new Date(row.date)) + ' · ' + (row.category || 'Uncategorized');
-      entry.append(top, element('p', meta, 'transaction-meta'));
-      if (row.description) entry.append(element('p', row.description));
-      if (row.remarks) entry.append(element('p', 'Remarks: ' + row.remarks, 'transaction-note'));
-      if (row.editor) entry.append(element('p', 'Last edited by ' + row.editor, 'transaction-note'));
+      if (popupFilter) {
+        const top = element('div', null, 'transaction-top');
+        top.append(element('strong', dateFormat.format(new Date(row.date))), element('strong', money(row.amount), 'value'));
+        entry.append(top);
+      } else {
+        const top = element('div', null, 'transaction-top');
+        const actions = element('div', null, 'transaction-actions');
+        const edit = element('button', 'Edit', 'edit-transaction');
+        edit.type = 'button';
+        edit.disabled = !canWrite;
+        edit.setAttribute('aria-label', 'Edit transaction ' + row.row + ' for ' + row.person);
+        edit.addEventListener('click', () => openEntryDialog(row));
+        actions.append(element('strong', money(row.amount), 'value'), edit);
+        top.append(element('strong', row.person || 'Unassigned'), actions);
+        const meta = dateFormat.format(new Date(row.date)) + ' · ' + (row.category || 'Uncategorized');
+        entry.append(top, element('p', meta, 'transaction-meta'));
+        if (row.description) entry.append(element('p', row.description));
+        if (row.remarks) entry.append(element('p', 'Remarks: ' + row.remarks, 'transaction-note'));
+        if (row.editor) entry.append(element('p', 'Last edited by ' + row.editor, 'transaction-note'));
+      }
       list.append(entry);
     });
     if (!rows.length) list.append(element('li', 'No transactions to display.', 'transaction muted'));
@@ -523,7 +554,8 @@
     const rows = $('transaction-scope').value === 'filtered' ? filtered : source;
     const month = $('history-month').value, date = $('history-date').value, editor = $('history-editor').value;
     return rows.filter(entry => (!month || entry.date.startsWith(month + '-'))
-      && (!date || entry.date === date) && (!editor || (entry.editor || 'No recorded editor') === editor));
+      && (!date || entry.date === date) && (!editor || (entry.editor || 'No recorded editor') === editor)
+      && (!popupFilter || (popupFilter.type === 'category' ? (entry.category || 'Uncategorized') === popupFilter.value : (entry.person || 'Unassigned') === popupFilter.value)));
   }
 
   function formatMonth(month) {
@@ -551,9 +583,9 @@
       : filtered;
     const descending = (a, b) => b[1] - a[1];
     const categories = totals(rows, row => row.category || 'Uncategorized').sort(descending);
-    pie(categories);
-    bars('bars', categories);
-    bars('people', totals(rows, row => row.person || 'Unassigned').sort(descending).slice(0, 8));
+    pie(categories, key => openFilteredTransactions('category', key));
+    bars('bars', categories, key => openFilteredTransactions('category', key));
+    bars('people', totals(rows, row => row.person || 'Unassigned').sort(descending), key => openFilteredTransactions('person', key));
   }
 
   function render() {
@@ -784,12 +816,31 @@
     selectedMonth = '';
     setTimeout(render, 0);
   });
+  function setPopupFilter(filter) {
+    popupFilter = filter;
+    $('popup-filter').hidden = !filter;
+    $('popup-filter-label').textContent = filter ? 'Showing: ' + filter.value : '';
+  }
+  function openFilteredTransactions(type, value) {
+    $('transaction-scope').value = 'filtered';
+    $('history-month').value = selectedMonth || '';
+    $('history-date').value = '';
+    $('history-editor').value = '';
+    setPopupFilter({ type, value });
+    page = 0;
+    $('transaction-title').textContent = 'Transactions — ' + value;
+    renderTransactions();
+    $('transaction-dialog').showModal();
+  }
+  $('popup-filter-clear').addEventListener('click', () => { setPopupFilter(null); page = 0; renderTransactions(); });
   $('add-entry').addEventListener('click', () => openEntryDialog());
   $('view-transactions').addEventListener('click', () => {
     $('transaction-scope').value = 'all';
     $('history-month').value = '';
     $('history-date').value = '';
     $('history-editor').value = '';
+    setPopupFilter(null);
+    $('transaction-title').textContent = 'Transactions';
     page = 0;
     renderTransactions();
     $('transaction-dialog').showModal();
