@@ -1,4 +1,4 @@
-const CACHE = 'muzayyana-palace-shell-v4';
+const CACHE = 'muzayyana-palace-shell-v5';
 const SHELL = ['./index.html', './Dashboard.html', './manifest.webmanifest', './icon-192.png', './icon-512.png']
   .map(path => new URL(path, self.registration.scope).href);
 const ENTRY = SHELL[0];

@@ -66,13 +66,6 @@
     .track { height: 8px; background: #edf1ee; border-radius: 5px; }
     .fill { height: 100%; border-radius: 5px; background: #39846e; }
     .value { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .pie-wrap { display: grid; gap: 12px; }
-    .pie { width: clamp(106px, 32vw, 145px); aspect-ratio: 1; border-radius: 50%; position: relative; margin-inline: auto; }
-    .pie::after { position: absolute; content: ''; inset: 26%; background: white; border-radius: 50%; }
-    .legend { display: grid; gap: 2px; }
-    .legend-item { border: 0; padding: 4px; text-align: left; display: grid; grid-template-columns: 9px minmax(0,1fr) auto; gap: 6px; align-items: center; font-size: 12px; min-height: 26px; color: inherit; }
-    .dot { height: 8px; width: 8px; border-radius: 50%; }
-    .view-transactions { width: 100%; min-height: 46px; margin-bottom: 14px; }
     dialog {
       width: min(calc(100% - 24px), 40rem); max-height: calc(100dvh - 24px);
       border: 1px solid var(--line); border-radius: 14px; padding: 14px;
@@ -101,9 +94,6 @@
       .filters { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
       .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pie-wrap { grid-template-columns: minmax(85px, 128px) minmax(0, 1fr); align-items: start; }
-      .pie { width: 100%; }
-      .view-transactions { width: auto; padding-inline: 28px; }
     }
     @media (max-width: 420px) {
       .top { align-items: flex-start; }
@@ -155,15 +145,19 @@
     .grid .chart-month { --tone:#a95a26; --panel-tint:#fff1e4; }
     .grid .chart-category { --tone:#255c9f; --panel-tint:#e8f2ff; }
     .grid .chart-people { --tone:#7547a1; --panel-tint:#f3edfc; }
-    .chart-heading { color:var(--tone); padding:7px 9px; margin:0 0 10px; background:var(--panel-tint); border-radius:7px; }
+    .chart-heading { color:var(--tone); padding:7px 9px; margin:0 0 10px; background:var(--panel-tint); border-radius:7px; font-weight:700; letter-spacing:-.01em; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.07em; font-weight:700; font-size:11px; }
+    #open-transactions { cursor:pointer; text-align:left; transition:transform .15s ease,box-shadow .15s ease; }
+    #open-transactions:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,.08); }
+    #open-transactions:focus-visible { outline:3px solid #23806a; outline-offset:2px; }
+    #popup-months-wrap { margin-bottom:6px; }
+    #popup-months-wrap .month-columns { padding-top:0; }
     @media (max-width:679px) {
       .chart-heading { position:sticky; top:var(--header-height); z-index:2; }
     }
     .bar-row .track { height:9px; background:var(--panel-tint); }
     button.bar-row { all:unset; box-sizing:border-box; display:grid; grid-template-columns:minmax(82px,1.4fr) minmax(28px,1fr) auto; align-items:center; gap:7px; font-size:12px; width:100%; cursor:pointer; }
     button.bar-row:hover { background:var(--panel-tint,#f2f5f2); border-radius:6px; }
-    button.legend-item { all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:9px minmax(0,1fr) auto; gap:6px; align-items:center; font-size:12px; min-height:26px; color:inherit; width:100%; text-align:left; }
-    button.legend-item:hover { background:#eef1ee; border-radius:4px; }
     .chart-people .chart-body { max-height:320px; overflow-y:auto; }
     .popup-filter { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; margin:2px 0 8px; background:#eef1ff; border-radius:8px; font-size:12px; color:#293d9a; }
     .popup-filter button { min-height:30px; padding:3px 10px; font-size:11px; }
@@ -215,7 +209,10 @@
 <body>
 <main>
   <header class="top">
-    <h1>Muzayyana Palace</h1>
+    <div>
+      <p class="eyebrow muted">Construction Expense Tracker</p>
+      <h1>Muzayyana Palace</h1>
+    </div>
     <div class="header-actions">
       <button id="refresh" type="button"><span class="refresh-icon" aria-hidden="true">⟳</span> Refresh</button>
       <button class="primary add-entry" id="add-entry" type="button" disabled><span aria-hidden="true">+</span><span>Add New Entry</span></button>
@@ -240,15 +237,13 @@
     </div>
     <section class="metrics" aria-label="Expense overview">
       <div class="metric key-metric"><span>Total expenses</span><strong id="total"></strong></div>
-      <div class="metric transaction-metric"><span>Transactions</span><strong id="count"></strong></div>
+      <div class="metric transaction-metric" id="open-transactions" role="button" tabindex="0" aria-haspopup="dialog"><span>Transactions</span><strong id="count"></strong></div>
     </section>
     <div class="grid">
-      <section class="panel chart-month"><h2 class="chart-heading">Expenses by month <span class="month-period" id="now-showing" role="status" hidden></span></h2><div class="month-columns" id="months"></div></section>
-      <section class="panel chart-breakdown"><h2 class="chart-heading">Expense breakdown <span id="breakdown-period" class="month-period" hidden></span></h2><div class="pie-wrap"><div id="pie" class="pie" role="img" aria-label="Donut chart of expenses by category"></div><div id="legend" class="legend"></div></div></section>
-      <section class="panel chart-category"><h2 class="chart-heading">Expenses by category <span id="category-period" class="month-period" hidden></span></h2><div class="chart-body" id="bars"></div></section>
-      <section class="panel chart-people"><h2 class="chart-heading">People and suppliers <span id="people-period" class="month-period" hidden></span></h2><div class="chart-body" id="people"></div></section>
+      <section class="panel chart-month"><h2 class="chart-heading">Monthly Expenses <span class="month-period" id="now-showing" role="status" hidden></span></h2><div class="month-columns" id="months"></div></section>
+      <section class="panel chart-category"><h2 class="chart-heading">Category Breakdown <span id="category-period" class="month-period" hidden></span></h2><div class="chart-body" id="bars"></div></section>
+      <section class="panel chart-people"><h2 class="chart-heading">People &amp; Suppliers <span id="people-period" class="month-period" hidden></span></h2><div class="chart-body" id="people"></div></section>
     </div>
-    <button class="primary view-transactions" id="view-transactions" type="button">View all transactions</button>
   </div>
   <div class="install-area" id="install-area">
     <button type="button" id="install-app"><span aria-hidden="true">⌂</span> Install app</button>
@@ -282,7 +277,6 @@
     <label>Remarks <span class="muted">(optional)</span><textarea id="entry-remarks" rows="2" maxlength="1000"></textarea></label>
     <p class="form-status" id="entry-status" role="status" aria-live="polite"></p>
     <div class="entry-actions">
-      <button type="button" id="entry-connect" hidden>Connect with Google</button>
       <button type="submit" id="entry-save" class="primary">Save entry</button>
     </div>
   </form>
@@ -296,11 +290,9 @@
     <span id="popup-filter-label"></span>
     <button type="button" id="popup-filter-clear">Clear filter</button>
   </div>
+  <div class="chart-body" id="popup-months-wrap" hidden><div class="month-columns" id="popup-months"></div></div>
   <div class="transaction-tools">
-    <label>Month<select id="history-month"><option value="">All months</option></select></label>
     <label>Specific date<input id="history-date" type="date"></label>
-    <label>Last edited by<select id="history-editor"><option value="">All editors</option></select></label>
-    <label>Scope<select id="transaction-scope"><option value="all">All transactions</option><option value="filtered">Dashboard filters</option></select></label>
     <span class="muted" id="transaction-count"></span>
   </div>
   <ul id="entries" class="entries"></ul>
@@ -362,6 +354,7 @@
   let source = [], filtered = [], page = 0;
   let selectedMonth = '';
   let popupFilter = null;
+  let popupMonth = '';
   const monthBars = new Map();
 
   function element(tag, text, className) {
@@ -395,23 +388,6 @@
       line.append(title,track,element('span',money(value),'value'));
       root.append(line);
     });
-  }
-  function pie(categories, onSelect) {
-    const groups = categories.filter(([,value]) => value > 0);
-    const total = groups.reduce((sum,[,value]) => sum+value,0);
-    const legend = $('legend'); legend.replaceChildren();
-    let start = 0;
-    const stops = groups.map(([label,value],i) => {
-      const color = chartColors[i % chartColors.length], end = start+value/total*100;
-      const item = element(onSelect ? 'button' : 'div', null, 'legend-item'), dot = element('span', null, 'dot');
-      if (onSelect) { item.type = 'button'; item.addEventListener('click', () => onSelect(label)); }
-      dot.style.backgroundColor = color;
-      item.append(dot, element('span', label), element('span', pct.format(value / total)));
-      legend.append(item);
-      const stop = color+' '+start+'% '+end+'%'; start = end; return stop;
-    });
-    $('pie').style.background = stops.length ? 'conic-gradient('+stops.join(',')+')' : '#edf1ee';
-    if (!total) legend.append(element('p','No positive expenses','muted'));
   }
   function renderTransactions() {
     const rows = historyRows();
@@ -501,13 +477,23 @@
     $('entry-person').setCustomValidity('');
     $('entry-category').setCustomValidity('');
     $('entry-status').textContent = '';
-    $('entry-connect').hidden = true;
     $('entry-dialog').showModal();
   }
 
-  function setSaving(saving) {
-    $('entry-save').disabled = saving;
-    $('entry-close').disabled = saving;
+  function applyOptimistic(write) {
+    const row = {
+      row: write.row, id: write.id || write.requestId, revision: '',
+      date: write.date, amount: Number(write.amount), person: write.person, description: write.description,
+      remarks: write.remarks, category: write.category, editor: '', payeeKind: write.payeeKind
+    };
+    if (write.row) {
+      const index = source.findIndex(entry => entry.row === write.row);
+      if (index !== -1) source[index] = { ...source[index], ...row };
+    } else {
+      source = [row, ...source];
+    }
+    source.sort((a, b) => b.date.localeCompare(a.date) || (b.row || 0) - (a.row || 0));
+    render();
   }
 
   function submitExpense(event) {
@@ -530,32 +516,50 @@
     const signature = JSON.stringify(write);
     if (signature !== lastSave?.signature) lastSave = { signature, id: requestId() };
     write.requestId = lastSave.id;
+    applyOptimistic(write);
+    $('entry-dialog').close();
     load(false, write);
   }
 
   $('expense-form').addEventListener('submit', submitExpense);
-  $('entry-dialog').addEventListener('cancel', event => { if (pendingWrite) event.preventDefault(); });
   $('entry-person').addEventListener('input', () => $('entry-person').setCustomValidity(''));
   $('entry-category').addEventListener('input', () => $('entry-category').setCustomValidity(''));
   $('new-person').addEventListener('click', () => { setNewPayee('Person'); $('entry-person').setCustomValidity(''); $('entry-person').focus(); });
   $('new-supplier').addEventListener('click', () => { setNewPayee('Supplier'); $('entry-person').setCustomValidity(''); $('entry-person').focus(); });
   $('new-category').addEventListener('click', () => { setNewCategory(true); $('entry-category').setCustomValidity(''); $('entry-category').focus(); });
-  $('entry-connect').addEventListener('click', () => { if (pendingWrite) load(true, pendingWrite); });
-
-  function refreshHistoryFilters() {
-    const months = [...new Set(source.map(entry => entry.date.slice(0, 7)))].sort().reverse();
-    const monthSelect = $('history-month'), previous = monthSelect.value;
-    monthSelect.replaceChildren(new Option('All months', ''), ...months.map(month => new Option(formatMonth(month), month)));
-    if (months.includes(previous)) monthSelect.value = previous;
-    choices('history-editor', 'All editors', source.map(entry => entry.editor || 'No recorded editor'));
-  }
 
   function historyRows() {
-    const rows = $('transaction-scope').value === 'filtered' ? filtered : source;
-    const month = $('history-month').value, date = $('history-date').value, editor = $('history-editor').value;
-    return rows.filter(entry => (!month || entry.date.startsWith(month + '-'))
-      && (!date || entry.date === date) && (!editor || (entry.editor || 'No recorded editor') === editor)
+    const date = $('history-date').value;
+    return source.filter(entry => (!popupMonth || entry.date.startsWith(popupMonth + '-'))
+      && (!date || entry.date === date)
       && (!popupFilter || (popupFilter.type === 'category' ? (entry.category || 'Uncategorized') === popupFilter.value : (entry.person || 'Unassigned') === popupFilter.value)));
+  }
+
+  function popupMonthsChart() {
+    const rows = source.filter(entry => !popupFilter || (popupFilter.type === 'category' ? (entry.category || 'Uncategorized') === popupFilter.value : (entry.person || 'Unassigned') === popupFilter.value));
+    const months = totals(rows, row => row.date.slice(0, 7)).sort(([a],[b]) => a.localeCompare(b));
+    const graph = $('popup-months'), max = Math.max(0, ...months.map(([,amount]) => Math.abs(amount)));
+    graph.replaceChildren();
+    $('popup-months-wrap').hidden = !months.length;
+    months.forEach(([month, amount]) => {
+      const button = element('button', null, 'month-column');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(month === popupMonth));
+      button.setAttribute('aria-label', formatMonth(month) + ': ' + money(amount));
+      button.title = money(amount);
+      button.addEventListener('click', () => {
+        popupMonth = popupMonth === month ? '' : month;
+        if ($('history-date').value && !$('history-date').value.startsWith(popupMonth)) $('history-date').value = '';
+        page = 0;
+        popupMonthsChart();
+        renderTransactions();
+      });
+      const track = element('span', null, 'month-track'), fill = element('span', null, 'month-fill');
+      fill.style.height = max ? (Math.abs(amount) / max * 100) + '%' : '0%';
+      track.append(fill);
+      button.append(element('span', compactAmount(amount)), track, element('span', formatMonth(month)));
+      graph.append(button);
+    });
   }
 
   function formatMonth(month) {
@@ -571,7 +575,7 @@
     const period = selectedMonth ? selectedMonthFormat.format(new Date(selectedMonth + '-01')) : '';
     $('now-showing').textContent = period ? 'Now showing ' + period + ' · Tap again to clear' : '';
     $('now-showing').hidden = !period;
-    for (const id of ['breakdown-period', 'category-period', 'people-period']) {
+    for (const id of ['category-period', 'people-period']) {
       $(id).textContent = period ? '(' + period + ')' : '';
       $(id).hidden = !period;
     }
@@ -583,7 +587,6 @@
       : filtered;
     const descending = (a, b) => b[1] - a[1];
     const categories = totals(rows, row => row.category || 'Uncategorized').sort(descending);
-    pie(categories, key => openFilteredTransactions('category', key));
     bars('bars', categories, key => openFilteredTransactions('category', key));
     bars('people', totals(rows, row => row.person || 'Unassigned').sort(descending), key => openFilteredTransactions('person', key));
   }
@@ -666,7 +669,6 @@
     setWriteAccess(fresh && result.writable === true);
     choices('person', 'All people and suppliers', source.map(row => row.person));
     choices('category', 'All categories', source.map(row => row.category));
-    refreshHistoryFilters();
     visibleSnapshot = true;
     $('report').hidden = false;
     render();
@@ -678,17 +680,14 @@
     if (needsAuthorization) {
       if (!request.write) clearSnapshot();
       else setWriteAccess(false);
-      $('connect').hidden = Boolean(request.write);
-      setStatus('Sign-in required', 'warning');
+      $('connect').hidden = false;
     }
 
     if (request.write) {
       pendingWrite = needsAuthorization ? request.write : null;
-      setSaving(false);
-      $('entry-connect').hidden = !needsAuthorization;
-      $('entry-status').textContent = needsAuthorization && keepPopup
-        ? 'Allow access in the Google window, then retry the save.'
-        : message;
+      setStatus(needsAuthorization
+        ? (keepPopup ? 'Allow access in the Google window, then tap Connect to retry the save.' : 'Sign in required to save. Tap Connect.')
+        : (message || 'Could not save. Try again.'), 'warning');
     } else {
       setStatus(needsAuthorization
         ? (keepPopup ? 'Allow access, then tap Refresh' : 'Sign-in required')
@@ -715,14 +714,13 @@
     url.searchParams.set('mode', usePopup ? 'popup' : 'frame');
     const request = { nonce, write };
     activeRequest = request;
-    $('refresh').disabled = true;
     $('connect').hidden = true;
-    $('entry-connect').hidden = true;
     if (write) {
       pendingWrite = write;
-      setSaving(true);
-      $('entry-status').textContent = 'Saving…';
-    } else setStatus('Loading…', 'loading');
+    } else {
+      $('refresh').disabled = true;
+      setStatus('Loading…', 'loading');
+    }
 
     if (usePopup) {
       request.popup = window.open(url.href, '_blank', 'popup,width=560,height=680');
@@ -742,9 +740,8 @@
     request.timer = setTimeout(() => {
       if (activeRequest !== request) return;
       if (write) {
-        $('entry-close').disabled = false;
-        $('entry-connect').hidden = false;
-        $('entry-status').textContent = 'Still waiting. Reconnect to retry this save.';
+        $('connect').hidden = false;
+        setStatus('Still saving… tap Connect if this does not finish.', 'warning');
       } else {
         $('refresh').disabled = false;
         $('connect').hidden = false;
@@ -764,8 +761,6 @@
     $('connect').hidden = true;
     if (request.write) {
       pendingWrite = null;
-      setSaving(false);
-      $('entry-dialog').close();
       setStatus('Expense saved', 'ready');
       setTimeout(() => {
         if ($('status').textContent === 'Expense saved') setStatus('Up to date', 'ready');
@@ -809,7 +804,7 @@
   });
 
   $('refresh').addEventListener('click', () => load());
-  $('connect').addEventListener('click', () => load(true));
+  $('connect').addEventListener('click', () => load(true, pendingWrite));
   $('filters').addEventListener('submit',event=>event.preventDefault());
   $('filters').addEventListener('change', render);
   $('filters').addEventListener('reset', () => {
@@ -822,44 +817,36 @@
     $('popup-filter-label').textContent = filter ? 'Showing: ' + filter.value : '';
   }
   function openFilteredTransactions(type, value) {
-    $('transaction-scope').value = 'filtered';
-    $('history-month').value = selectedMonth || '';
+    popupMonth = selectedMonth || '';
     $('history-date').value = '';
-    $('history-editor').value = '';
     setPopupFilter({ type, value });
     page = 0;
     $('transaction-title').textContent = 'Transactions — ' + value;
+    popupMonthsChart();
     renderTransactions();
     $('transaction-dialog').showModal();
   }
-  $('popup-filter-clear').addEventListener('click', () => { setPopupFilter(null); page = 0; renderTransactions(); });
+  $('popup-filter-clear').addEventListener('click', () => { setPopupFilter(null); page = 0; popupMonthsChart(); renderTransactions(); });
   $('add-entry').addEventListener('click', () => openEntryDialog());
-  $('view-transactions').addEventListener('click', () => {
-    $('transaction-scope').value = 'all';
-    $('history-month').value = '';
+  function openAllTransactions() {
+    popupMonth = '';
     $('history-date').value = '';
-    $('history-editor').value = '';
     setPopupFilter(null);
     $('transaction-title').textContent = 'Transactions';
     page = 0;
+    popupMonthsChart();
     renderTransactions();
     $('transaction-dialog').showModal();
-  });
-  for (const name of ['transaction-scope', 'history-month', 'history-date', 'history-editor']) {
-    $(name).addEventListener('change', () => {
-      if (name === 'history-month' && $('history-date').value && !$('history-date').value.startsWith($('history-month').value)) $('history-date').value = '';
-      if (name === 'history-date' && $('history-date').value) $('history-month').value = $('history-date').value.slice(0, 7);
-      page = 0;
-      renderTransactions();
-    });
   }
-  $('entry-dialog').addEventListener('close', () => {
-    if (!pendingWrite) return;
-    pendingWrite = null;
-    if (activeRequest?.write) cancelRequest();
-    setSaving(false);
-    $('refresh').disabled = false;
-    setStatus('If the save was interrupted, refresh before adding that expense again.');
+  $('open-transactions').addEventListener('click', openAllTransactions);
+  $('open-transactions').addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAllTransactions(); }
+  });
+  $('history-date').addEventListener('change', () => {
+    if ($('history-date').value) popupMonth = $('history-date').value.slice(0, 7);
+    page = 0;
+    popupMonthsChart();
+    renderTransactions();
   });
   $('prev').addEventListener('click', () => { page--; renderTransactions(); });
   $('next').addEventListener('click', () => { page++; renderTransactions(); });
