@@ -191,6 +191,8 @@
     .transaction { border:1px solid #d7dff2; border-left:4px solid var(--transaction-tone,#4655c2); background:var(--transaction-bg,#f5f6ff); border-radius:9px; padding:9px; margin-bottom:7px; }
     .transaction-actions { align-items:center; }
     .edit-transaction { color:#293d9a; background:#fff; min-height:36px; }
+    .delete-transaction { font-size:12px; min-height:36px; padding:4px 8px; color:#b3261e; background:#fff; border-color:#efc5c1; }
+    .delete-transaction:hover:not(:disabled) { background:#fdeceb; }
     .transaction-dialog form { position:relative; }
     .expense-form { display:grid; gap:10px; min-height:0; overflow:auto; padding:5px 3px; }
     .expense-form textarea { background:white; border:1px solid #a7baaf; border-radius:7px; padding:8px; color:inherit; font-family:inherit; }
@@ -434,7 +436,12 @@
       edit.disabled = !canWrite;
       edit.setAttribute('aria-label', 'Edit transaction for ' + (row.person || 'Unassigned'));
       edit.addEventListener('click', () => openEntryDialog(row));
-      actions.append(element('strong', money(row.amount), 'value'), edit);
+      const del = element('button', 'Delete', 'delete-transaction');
+      del.type = 'button';
+      del.disabled = !canWrite || !row.revision;
+      del.setAttribute('aria-label', 'Delete transaction for ' + (row.person || 'Unassigned'));
+      del.addEventListener('click', () => deleteTransaction(row));
+      actions.append(element('strong', money(row.amount), 'value'), edit, del);
       top.append(element('strong', row.person || 'Unassigned'), actions);
       const meta = dateFormat.format(new Date(row.date)) + ' · ' + (row.category || 'Uncategorized');
       entry.append(top, element('p', meta, 'transaction-meta'));
@@ -516,6 +523,20 @@
     }
     source.sort((a, b) => b.date.localeCompare(a.date) || (b.row || 0) - (a.row || 0));
     render();
+  }
+
+  const removedRows = {};
+  function deleteTransaction(row) {
+    if (!canWrite || pendingWrite || !row.revision) return;
+    const label = (row.person || 'Unassigned') + ' · ' + dateFormat.format(new Date(row.date)) + ' · BDT ' + numberFormat.format(row.amount);
+    if (!confirm('Delete this transaction?\n' + label + '\nThis cannot be undone.')) return;
+    const write = { delete: true, row: row.row, id: row.id || '', revision: row.revision, requestId: requestId() };
+    removedRows[write.requestId] = row;
+    source = source.filter(entry => entry !== row);
+    render();
+    popupMonthsChart();
+    renderTransactions();
+    load(false, write);
   }
 
   function submitExpense(event) {
@@ -708,6 +729,12 @@
       $('connect').hidden = false;
     }
 
+    if (request.write?.delete && !needsAuthorization && removedRows[request.write.requestId]) {
+      source = [removedRows[request.write.requestId], ...source].sort((a, b) => b.date.localeCompare(a.date) || (b.row || 0) - (a.row || 0));
+      delete removedRows[request.write.requestId];
+      render();
+      renderTransactions();
+    }
     if (request.write) {
       pendingWrite = needsAuthorization ? request.write : null;
       setStatus(needsAuthorization
