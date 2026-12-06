@@ -118,7 +118,7 @@
       min-height:58px; padding:8px 0; background:var(--wash);
       box-shadow:0 1px 0 #d5deed;
     }
-    .top h1 { font-size:clamp(19px,4.8vw,27px); font-weight:800; letter-spacing:-.03em; color:#1d2c63; }
+    .top h1 { font-size:clamp(18px,4.8vw,27px); font-weight:800; letter-spacing:-.03em; color:#1d2c63; white-space:nowrap; }
     .top .header-actions { flex-shrink:0; }
     .top .header-actions button { min-height:38px; padding:4px 8px; }
     .top .add-entry { font-size:12px; }
@@ -204,6 +204,34 @@
     .install-area button { border-color:#d2daf1; background:#e9edff; color:#2c3c97; }
     .install-area p { font-size:12px; margin-top:5px; color:var(--muted); }
 
+    .top .header-actions { align-items:center; gap:6px; }
+    .top .header-actions .icon-btn {
+      width:40px; height:40px; min-height:40px; padding:0; border:0; border-radius:50%;
+      display:inline-flex; align-items:center; justify-content:center;
+      background:#e4e9fb; color:#263674; transition:background-color .15s ease, transform .15s ease;
+    }
+    .top .header-actions .icon-btn:hover:not(:disabled) { background:#d3dcf8; }
+    .top .header-actions .icon-btn:active:not(:disabled) { transform:scale(.92); }
+    .top #refresh .refresh-icon { font-size:19px; line-height:1; }
+    .dialog-heading h2 { font-size:17px; font-weight:750; letter-spacing:-.01em; overflow-wrap:anywhere; }
+    .dialog-heading .icon-close {
+      width:36px; height:36px; min-height:36px; padding:0; flex-shrink:0; border:0; border-radius:50%;
+      background:#eef1f8; color:#3b4767; font-size:15px; display:inline-flex; align-items:center; justify-content:center;
+    }
+    .dialog-heading .icon-close:hover:not(:disabled) { background:#e0e5f2; }
+    .search-box {
+      display:flex; align-items:center; gap:8px; margin:10px 0 8px; padding:0 14px;
+      background:#f3f5fb; border:1px solid #e1e6f2; border-radius:999px; color:#7a869e;
+      transition:border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+    }
+    .search-box:focus-within { border-color:#394bc4; background:#fff; box-shadow:0 0 0 3px rgba(57,75,196,.12); color:#394bc4; }
+    .search-box input { flex:1; border:0; background:transparent; min-height:42px; padding:0; font-size:16px; color:var(--ink); }
+    .search-box input:focus-visible { outline:none; }
+    .search-box #transaction-count { font-size:12px; white-space:nowrap; color:#7a869e; font-weight:600; }
+    @media (max-width:440px) { .add-entry .label-long { display:none; } }
+    #popup-months .month-column { grid-template-rows:auto 56px auto; min-height:88px; }
+    .transaction-desc { font-size:13.5px; color:var(--ink); }
+    .transaction-top strong:first-child { font-size:14.5px; }
     #status[data-state] {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
       border-radius: 999px; font-weight: 650; background: #eef1f6; color: var(--muted);
@@ -228,8 +256,9 @@
   <header class="top">
     <h1>Muzayyana Palace</h1>
     <div class="header-actions">
-      <button id="refresh" type="button"><span class="refresh-icon" aria-hidden="true">⟳</span> Refresh</button>
-      <button class="primary add-entry" id="add-entry" type="button" disabled><span aria-hidden="true">+</span><span>Add New Entry</span></button>
+      <button id="search-open" class="icon-btn" type="button" aria-label="Search transactions" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button id="refresh" class="icon-btn" type="button" aria-label="Refresh" title="Refresh"><span class="refresh-icon" aria-hidden="true">⟳</span></button>
+      <button class="primary add-entry" id="add-entry" type="button" disabled><span aria-hidden="true">+</span><span>Add<span class="label-long"> New Entry</span></span></button>
     </div>
   </header>
   <div class="connection" id="connection">
@@ -237,18 +266,6 @@
     <button id="connect" type="button" hidden>Connect with Google</button>
   </div>
   <div id="report" hidden>
-    <div class="panel filter-panel">
-      <details id="filter-details">
-        <summary>More filters</summary>
-        <form class="filters" id="filters">
-          <label>Start date<input id="from" type="date"></label>
-          <label>End date<input id="to" type="date"></label>
-          <label>Person / supplier<select id="person"><option value="">All people and suppliers</option></select></label>
-          <label>Expense category<select id="category"><option value="">All categories</option></select></label>
-          <button type="reset">Clear filters</button>
-        </form>
-      </details>
-    </div>
     <section class="metrics" aria-label="Expense overview">
       <div class="metric key-metric"><span>Total expenses</span><strong id="total"></strong></div>
       <div class="metric transaction-metric" id="open-transactions" role="button" tabindex="0" aria-haspopup="dialog"><span>Transactions</span><strong id="count"></strong></div>
@@ -267,7 +284,7 @@
 <dialog id="entry-dialog" class="entry-dialog" aria-labelledby="entry-title">
   <form class="dialog-heading" method="dialog">
     <h2 id="entry-title">Add New Entry</h2>
-    <button type="submit" id="entry-close">Close</button>
+    <button type="submit" id="entry-close" class="icon-close" aria-label="Close" title="Close">✕</button>
   </form>
   <form id="expense-form" class="expense-form">
     <div class="expense-columns">
@@ -298,17 +315,14 @@
 <dialog id="transaction-dialog" class="transaction-dialog" aria-labelledby="transaction-title">
   <form method="dialog" class="dialog-heading">
     <h2 id="transaction-title">Transactions</h2>
-    <button type="submit">Close</button>
+    <button type="submit" class="icon-close" aria-label="Close" title="Close">✕</button>
   </form>
-  <div class="popup-filter" id="popup-filter" hidden>
-    <span id="popup-filter-label"></span>
-    <button type="button" id="popup-filter-clear" aria-label="Clear filter" title="Clear filter">✕</button>
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <input id="history-search" type="search" placeholder="Search name, description, amount, date…" aria-label="Search transactions" autocomplete="off">
+    <span id="transaction-count"></span>
   </div>
   <div class="chart-body" id="popup-months-wrap" hidden><div class="month-columns" id="popup-months"></div></div>
-  <div class="transaction-tools">
-    <label>Date<input id="history-date" type="date"></label>
-    <span class="muted" id="transaction-count"></span>
-  </div>
   <ul id="entries" class="entries"></ul>
   <nav class="pagination" aria-label="Transaction pages">
     <button id="prev" type="button">Previous</button>
@@ -413,26 +427,19 @@
       const color = categoryColor(row.category || 'Uncategorized');
       entry.style.setProperty('--transaction-tone', chartColors[color]);
       entry.style.setProperty('--transaction-bg', cardColors[color]);
-      if (popupFilter) {
-        const top = element('div', null, 'transaction-top');
-        top.append(element('strong', dateFormat.format(new Date(row.date))), element('strong', money(row.amount), 'value'));
-        entry.append(top);
-      } else {
-        const top = element('div', null, 'transaction-top');
-        const actions = element('div', null, 'transaction-actions');
-        const edit = element('button', 'Edit', 'edit-transaction');
-        edit.type = 'button';
-        edit.disabled = !canWrite;
-        edit.setAttribute('aria-label', 'Edit transaction ' + row.row + ' for ' + row.person);
-        edit.addEventListener('click', () => openEntryDialog(row));
-        actions.append(element('strong', money(row.amount), 'value'), edit);
-        top.append(element('strong', row.person || 'Unassigned'), actions);
-        const meta = dateFormat.format(new Date(row.date)) + ' · ' + (row.category || 'Uncategorized');
-        entry.append(top, element('p', meta, 'transaction-meta'));
-        if (row.description) entry.append(element('p', row.description));
-        if (row.remarks) entry.append(element('p', 'Remarks: ' + row.remarks, 'transaction-note'));
-        if (row.editor) entry.append(element('p', 'Last edited by ' + row.editor, 'transaction-note'));
-      }
+      const top = element('div', null, 'transaction-top');
+      const actions = element('div', null, 'transaction-actions');
+      const edit = element('button', 'Edit', 'edit-transaction');
+      edit.type = 'button';
+      edit.disabled = !canWrite;
+      edit.setAttribute('aria-label', 'Edit transaction for ' + (row.person || 'Unassigned'));
+      edit.addEventListener('click', () => openEntryDialog(row));
+      actions.append(element('strong', money(row.amount), 'value'), edit);
+      top.append(element('strong', row.person || 'Unassigned'), actions);
+      const meta = dateFormat.format(new Date(row.date)) + ' · ' + (row.category || 'Uncategorized');
+      entry.append(top, element('p', meta, 'transaction-meta'));
+      if (row.description) entry.append(element('p', row.description, 'transaction-desc'));
+      if (row.remarks) entry.append(element('p', 'Remarks: ' + row.remarks, 'transaction-note'));
       list.append(entry);
     });
     if (!rows.length) list.append(element('li', 'No transactions to display.', 'transaction muted'));
@@ -441,6 +448,7 @@
     $('prev').disabled = page === 0;
     $('next').disabled = page + 1 >= count;
     $('page-label').textContent = numberFormat.format(page + 1) + ' / ' + numberFormat.format(count);
+    document.querySelector('.pagination').hidden = count <= 1;
   }
 
   const payeeKey = value => value.trim().toLowerCase();
@@ -542,10 +550,16 @@
   $('new-supplier').addEventListener('click', () => { setNewPayee('Supplier'); $('entry-person').setCustomValidity(''); $('entry-person').focus(); });
   $('new-category').addEventListener('click', () => { setNewCategory(true); $('entry-category').setCustomValidity(''); $('entry-category').focus(); });
 
+  function searchText(entry) {
+    return [entry.person, entry.category, entry.description, entry.remarks, entry.date,
+      dateFormat.format(new Date(entry.date)), String(entry.amount), numberFormat.format(entry.amount)]
+      .join(' ').toLowerCase();
+  }
+
   function historyRows() {
-    const date = $('history-date').value;
+    const terms = $('history-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return source.filter(entry => (!popupMonth || entry.date.startsWith(popupMonth + '-'))
-      && (!date || entry.date === date)
+      && (!terms.length || terms.every(term => searchText(entry).includes(term)))
       && (!popupFilter || (popupFilter.type === 'category' ? (entry.category || 'Uncategorized') === popupFilter.value : (entry.person || 'Unassigned') === popupFilter.value)));
   }
 
@@ -563,7 +577,6 @@
       button.title = money(amount);
       button.addEventListener('click', () => {
         popupMonth = popupMonth === month ? '' : month;
-        if ($('history-date').value && !$('history-date').value.startsWith(popupMonth)) $('history-date').value = '';
         page = 0;
         popupMonthsChart();
         renderTransactions();
@@ -606,10 +619,7 @@
   }
 
   function render() {
-    const from = $('from').value, to = $('to').value, person = $('person').value, category = $('category').value;
-    $('to').setCustomValidity(from && to && from > to ? 'The end date must be on or after the start date.' : '');
-    filtered = source.filter(row => (!from || row.date >= from) && (!to || row.date <= to)
-      && (!person || row.person === person) && (!category || row.category === category));
+    filtered = source;
 
     $('total').textContent = money(filtered.reduce((sum, row) => sum + row.amount, 0));
     $('count').textContent = numberFormat.format(filtered.length);
@@ -665,9 +675,12 @@
   }
 
   function setStatus(message, state = '') {
-    $('status').textContent = message;
+    // Success states stay silent; only first-load progress and real problems are shown.
+    const quiet = state === 'ready' || (state === 'loading' && visibleSnapshot);
+    $('status').textContent = quiet ? '' : message;
     $('status').dataset.state = state;
-    $('connection').hidden = !message && $('connect').hidden;
+    $('status').hidden = quiet || !message;
+    $('connection').hidden = $('status').hidden && $('connect').hidden;
   }
 
   function setWriteAccess(allowed) {
@@ -681,8 +694,6 @@
   function showSnapshot(result, fresh) {
     source = result.rows.slice().sort((a, b) => b.date.localeCompare(a.date) || b.row - a.row);
     setWriteAccess(fresh && result.writable === true);
-    choices('person', 'All people and suppliers', source.map(row => row.person));
-    choices('category', 'All categories', source.map(row => row.category));
     visibleSnapshot = true;
     $('report').hidden = false;
     render();
@@ -775,10 +786,7 @@
     $('connect').hidden = true;
     if (request.write) {
       pendingWrite = null;
-      setStatus('Expense saved', 'ready');
-      setTimeout(() => {
-        if ($('status').textContent === 'Expense saved') setStatus('Up to date', 'ready');
-      }, 2800);
+      setStatus('', 'ready');
     } else setStatus(result.invalid ? numberFormat.format(result.invalid) + ' rows need review' : 'Up to date', result.invalid ? 'warning' : 'ready');
   }
 
@@ -819,49 +827,26 @@
 
   $('refresh').addEventListener('click', () => load());
   $('connect').addEventListener('click', () => load(true, pendingWrite));
-  $('filters').addEventListener('submit',event=>event.preventDefault());
-  $('filters').addEventListener('change', render);
-  $('filters').addEventListener('reset', () => {
-    selectedMonth = '';
-    setTimeout(render, 0);
-  });
-  function setPopupFilter(filter) {
+  function openTransactions(filter, focusSearch = false) {
     popupFilter = filter;
-    $('popup-filter').hidden = !filter;
-    $('popup-filter-label').textContent = filter ? 'Showing: ' + filter.value : '';
-  }
-  function openFilteredTransactions(type, value) {
-    popupMonth = selectedMonth || '';
-    $('history-date').value = '';
-    setPopupFilter({ type, value });
+    popupMonth = filter ? (selectedMonth || '') : '';
+    $('history-search').value = '';
+    $('transaction-title').textContent = filter ? filter.value : 'All Transactions';
     page = 0;
-    $('transaction-title').textContent = 'Transactions — ' + value;
     popupMonthsChart();
     renderTransactions();
     $('transaction-dialog').showModal();
+    if (focusSearch) $('history-search').focus();
   }
-  $('popup-filter-clear').addEventListener('click', () => { setPopupFilter(null); page = 0; popupMonthsChart(); renderTransactions(); });
+  function openFilteredTransactions(type, value) { openTransactions({ type, value }); }
+  function openAllTransactions() { openTransactions(null); }
   $('add-entry').addEventListener('click', () => openEntryDialog());
-  function openAllTransactions() {
-    popupMonth = '';
-    $('history-date').value = '';
-    setPopupFilter(null);
-    $('transaction-title').textContent = 'Transactions';
-    page = 0;
-    popupMonthsChart();
-    renderTransactions();
-    $('transaction-dialog').showModal();
-  }
+  $('search-open').addEventListener('click', () => { if (visibleSnapshot) openTransactions(null, true); });
   $('open-transactions').addEventListener('click', openAllTransactions);
   $('open-transactions').addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAllTransactions(); }
   });
-  $('history-date').addEventListener('change', () => {
-    if ($('history-date').value) popupMonth = $('history-date').value.slice(0, 7);
-    page = 0;
-    popupMonthsChart();
-    renderTransactions();
-  });
+  $('history-search').addEventListener('input', () => { page = 0; renderTransactions(); });
   $('prev').addEventListener('click', () => { page--; renderTransactions(); });
   $('next').addEventListener('click', () => { page++; renderTransactions(); });
   let installRequest;
