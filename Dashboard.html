@@ -47,7 +47,15 @@
     .panel, .metric { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
     .filter-panel { padding: 8px 10px; }
     details { border-top: 1px solid var(--line); }
-    summary { cursor: pointer; width: fit-content; min-height: 36px; padding: 8px 2px 4px; font-size: 13px; font-weight: 650; color: var(--accent); }
+    summary {
+      cursor: pointer; width: fit-content; min-height: 32px; padding: 6px 13px; margin: 2px 0;
+      font-size: 13px; font-weight: 700; color: #293d9a; background: #dde4fb; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: '▸'; font-size: 9px; transition: transform .15s ease; }
+    details[open] summary::before { transform: rotate(90deg); }
+    summary:hover { background: #cfd8f7; }
     .filters, .metrics, .grid { display: grid; gap: 8px; }
     .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; padding: 7px 0 2px; }
     .filters label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; }
@@ -110,7 +118,7 @@
       min-height:58px; padding:8px 0; background:var(--wash);
       box-shadow:0 1px 0 #d5deed;
     }
-    .top h1 { font-size:clamp(17px,4.4vw,25px); letter-spacing:-.025em; }
+    .top h1 { font-size:clamp(19px,4.8vw,27px); font-weight:800; letter-spacing:-.03em; color:#1d2c63; }
     .top .header-actions { flex-shrink:0; }
     .top .header-actions button { min-height:38px; padding:4px 8px; }
     .top .add-entry { font-size:12px; }
@@ -159,8 +167,10 @@
     button.bar-row { all:unset; box-sizing:border-box; display:grid; grid-template-columns:minmax(82px,1.4fr) minmax(28px,1fr) auto; align-items:center; gap:7px; font-size:12px; width:100%; cursor:pointer; }
     button.bar-row:hover { background:var(--panel-tint,#f2f5f2); border-radius:6px; }
     .chart-people .chart-body { max-height:320px; overflow-y:auto; }
-    .popup-filter { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; margin:2px 0 8px; background:#eef1ff; border-radius:8px; font-size:12px; color:#293d9a; }
-    .popup-filter button { min-height:30px; padding:3px 10px; font-size:11px; }
+    .popup-filter { display:inline-flex; align-items:center; gap:5px; padding:4px 6px 4px 11px; margin:0 0 7px; background:#eef1ff; border-radius:999px; font-size:12px; color:#293d9a; font-weight:600; max-width:100%; }
+    .popup-filter span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .popup-filter button { all:unset; box-sizing:border-box; min-height:22px; width:22px; height:22px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:13px; line-height:1; color:#293d9a; cursor:pointer; }
+    .popup-filter button:hover { background:#d8deff; }
     .month-columns {
       display:grid; grid-auto-flow:column; grid-auto-columns:minmax(45px,1fr); gap:6px;
       overflow-x:auto; padding:3px 3px 9px; scrollbar-width:thin;
@@ -168,10 +178,12 @@
     .month-column { display:grid; align-items:end; grid-template-rows:auto 100px auto; gap:5px; min-height:133px; width:100%; border:0; border-radius:7px; padding:5px 2px; font-size:10px; color:#57412d; background:#fffbf6; }
     .month-column .month-track { display:flex; align-items:end; justify-content:center; height:100%; background:#ffefdf; border-radius:5px; }
     .month-column .month-fill { width:58%; background:linear-gradient(#d78449,#a95524); border-radius:4px 4px 0 0; }
-    .transaction-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .transaction-tools label, .expense-form label { display:grid; gap:4px; font-weight:600; font-size:13px; }
-    .transaction-tools input, .transaction-tools select, .expense-form input, .expense-form textarea { width:100%; min-width:0; font-size:16px; }
-    .transaction-tools #transaction-count { grid-column:1/-1; font-size:12px; }
+    .transaction-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-block:0 6px; }
+    .transaction-tools label { display:flex; align-items:center; gap:5px; font-weight:600; font-size:12px; color:var(--muted); }
+    .expense-form label { display:grid; gap:4px; font-weight:600; font-size:13px; }
+    .transaction-tools input { width:auto; min-height:32px; padding:4px 7px; font-size:13px; border-radius:6px; }
+    .expense-form input, .expense-form textarea { width:100%; min-width:0; font-size:16px; }
+    .transaction-tools #transaction-count { font-size:12px; color:var(--muted); white-space:nowrap; }
     .month-period { color:var(--muted); font-size:.76em; font-weight:500; }
     .month-column[aria-pressed="true"] { background:#e9edff; box-shadow:inset 0 0 0 2px #485acc; color:#233891; }
     .month-column[aria-pressed="true"] .month-track { background:#e0e7ff; }
@@ -192,13 +204,18 @@
     .install-area button { border-color:#d2daf1; background:#e9edff; color:#2c3c97; }
     .install-area p { font-size:12px; margin-top:5px; color:var(--muted); }
 
-    #status[data-state] { display: inline-flex; align-items: center; gap: 5px; }
+    #status[data-state] {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      border-radius: 999px; font-weight: 650; background: #eef1f6; color: var(--muted);
+    }
+    #status[data-state="loading"] { background: #eef1fb; color: #394bc4; }
     #status[data-state="loading"]::before {
       content: ''; width: 9px; height: 9px; border: 1px solid #b0bbec; border-top-color: #394bc4;
       border-radius: 50%; animation: status-spin 800ms linear infinite;
     }
-    #status[data-state="ready"]::before { content: '✓'; font-weight: 700; color: #20624e; }
-    #status[data-state="warning"] { color: #745124; }
+    #status[data-state="ready"] { background: #e6f5ee; color: #1c6b4f; }
+    #status[data-state="ready"]::before { content: '✓'; font-weight: 700; }
+    #status[data-state="warning"] { background: #fdf1dd; color: #8a5a19; }
     @keyframes status-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
       #status[data-state="loading"]::before, .top #refresh:disabled .refresh-icon { animation: none; }
@@ -209,10 +226,7 @@
 <body>
 <main>
   <header class="top">
-    <div>
-      <p class="eyebrow muted">Construction Expense Tracker</p>
-      <h1>Muzayyana Palace</h1>
-    </div>
+    <h1>Muzayyana Palace</h1>
     <div class="header-actions">
       <button id="refresh" type="button"><span class="refresh-icon" aria-hidden="true">⟳</span> Refresh</button>
       <button class="primary add-entry" id="add-entry" type="button" disabled><span aria-hidden="true">+</span><span>Add New Entry</span></button>
@@ -288,11 +302,11 @@
   </form>
   <div class="popup-filter" id="popup-filter" hidden>
     <span id="popup-filter-label"></span>
-    <button type="button" id="popup-filter-clear">Clear filter</button>
+    <button type="button" id="popup-filter-clear" aria-label="Clear filter" title="Clear filter">✕</button>
   </div>
   <div class="chart-body" id="popup-months-wrap" hidden><div class="month-columns" id="popup-months"></div></div>
   <div class="transaction-tools">
-    <label>Specific date<input id="history-date" type="date"></label>
+    <label>Date<input id="history-date" type="date"></label>
     <span class="muted" id="transaction-count"></span>
   </div>
   <ul id="entries" class="entries"></ul>
