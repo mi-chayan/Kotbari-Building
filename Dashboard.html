@@ -251,12 +251,37 @@
       #status[data-state="loading"]::before, .top #refresh:disabled .refresh-icon { animation: none; }
       .top .add-entry, .top .add-entry span:first-child, .top #refresh { transition: none; }
     }
+
+    /* Brand header */
+    .brand { display:flex; align-items:center; gap:9px; min-width:0; }
+    .brand-mark { width:32px; height:32px; flex-shrink:0; filter:drop-shadow(0 3px 6px rgba(54,75,196,.28)); animation:mark-in .7s cubic-bezier(.2,.9,.25,1.2) both; }
+    .brand-mark .bm-bg { fill:url(#none); fill:#364bc4; }
+    .brand-mark .bm-art { transform-origin:16px 24px; animation:art-rise .8s .25s cubic-bezier(.2,.8,.2,1) both; }
+    .top h1 { position:relative; display:flex; gap:0; padding-bottom:3px; }
+    .top h1 .ch { display:inline-block; white-space:pre; opacity:0; transform:translateY(10px) scale(.9); color:transparent;
+      background:linear-gradient(135deg,#1d2c63 10%,#394bc4 90%); -webkit-background-clip:text; background-clip:text;
+      animation:letter-in .55s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:calc(var(--i) * 48ms + 250ms); }
+    .top h1 .ch.second { background-image:linear-gradient(135deg,#394bc4 0%,#1f8f7a 100%); }
+    .top h1::after { content:''; position:absolute; left:0; bottom:0; height:2px; width:100%; border-radius:2px;
+      background:linear-gradient(90deg,#c9a24a,#f0d489,#c9a24a); transform:scaleX(0); transform-origin:left;
+      animation:line-sweep .9s 1.2s cubic-bezier(.3,.7,.2,1) forwards; }
+    @keyframes letter-in { to { opacity:1; transform:none; } }
+    @keyframes line-sweep { to { transform:scaleX(1); } }
+    @keyframes mark-in { from { opacity:0; transform:scale(.4) rotate(-12deg); } to { opacity:1; transform:none; } }
+    @keyframes art-rise { from { opacity:0; transform:translateY(7px) scale(.85); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .brand-mark, .brand-mark .bm-art, .top h1 .ch, .top h1::after { animation:none; opacity:1; transform:none; }
+    }
+    @media (max-width:360px) { .brand-mark { width:28px; height:28px; } }
   </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <h1>Muzayyana Palace</h1>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="bm-bg" width="32" height="32" rx="9"/><g class="bm-art" fill="#fff"><path d="M16 5.2c-2.4 1.9-3.6 3.6-3.6 5.4h7.2c0-1.8-1.2-3.5-3.6-5.4z"/><rect x="11.2" y="11" width="9.6" height="9" rx=".6"/><rect x="6.2" y="14.6" width="4" height="5.4" rx=".6"/><rect x="21.8" y="14.6" width="4" height="5.4" rx=".6"/><rect x="5" y="21" width="22" height="2.6" rx="1.1"/></g><path class="bm-door" d="M14.2 20v-3.2a1.8 1.8 0 0 1 3.6 0V20z" fill="#364bc4"/></svg>
+      <h1 id="brand-title" aria-label="Muzayyana Palace">Muzayyana Palace</h1>
+    </div>
     <div class="header-actions">
       <button id="search-open" class="icon-btn" type="button" aria-label="Search transactions" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       <button id="refresh" class="icon-btn" type="button" aria-label="Refresh" title="Refresh"><span class="refresh-icon" aria-hidden="true">⟳</span></button>
@@ -652,15 +677,15 @@
   }
   const DEPLOYMENT_URL = 'https://script.google.com/macros/s/AKfycbxDJwLASN0kJQatuXl6N_v2Rxf2WDjQbCWiHKXdo5pIKcEHqtOezSXZOWyl5FOOuVDg/exec';
   const SNAPSHOT_KEY = 'muzayyana:construction:v1:' + DEPLOYMENT_URL;
-  const SNAPSHOT_TTL = 30 * 60 * 1000;
+  const SNAPSHOT_TTL = 30 * 24 * 60 * 60 * 1000;
   let activeRequest = null;
   let visibleSnapshot = false;
 
   function readSessionSnapshot() {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(SNAPSHOT_KEY));
+      const saved = JSON.parse(localStorage.getItem(SNAPSHOT_KEY));
       if (saved && Date.now() - saved.time < SNAPSHOT_TTL && Array.isArray(saved.result?.rows)) return saved.result;
-      sessionStorage.removeItem(SNAPSHOT_KEY);
+      localStorage.removeItem(SNAPSHOT_KEY);
     } catch (error) {
       // The dashboard still works when browser storage is unavailable.
     }
@@ -669,8 +694,8 @@
 
   function rememberSnapshot(result) {
     try {
-      sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({
-        time: Date.now(), result: { rows: result.rows, invalid: result.invalid }
+      localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({
+        time: Date.now(), result: { rows: result.rows, invalid: result.invalid, writable: result.writable === true }
       }));
     } catch (error) {
       // A full or unavailable cache does not interrupt a successful read.
@@ -678,7 +703,7 @@
   }
 
   function clearSnapshot() {
-    try { sessionStorage.removeItem(SNAPSHOT_KEY); } catch (error) {}
+    try { localStorage.removeItem(SNAPSHOT_KEY); } catch (error) {}
     visibleSnapshot = false;
     source = [];
     filtered = [];
@@ -907,8 +932,24 @@
     }).observe(document.querySelector('.top'));
   }
 
+  (function () {
+    const title = $('brand-title'), words = title.textContent.split(' ');
+    title.replaceChildren();
+    let i = 0;
+    words.forEach((word, w) => {
+      [...word + (w < words.length - 1 ? ' ' : '')].forEach(letter => {
+        const span = document.createElement('span');
+        span.className = 'ch' + (w ? ' second' : '');
+        span.setAttribute('aria-hidden', 'true');
+        span.style.setProperty('--i', i++);
+        span.textContent = letter;
+        title.append(span);
+      });
+    });
+  })();
+
   const savedSnapshot = readSessionSnapshot();
-  if (savedSnapshot) showSnapshot(savedSnapshot, false);
+  if (savedSnapshot) showSnapshot(savedSnapshot, true);
   load();
 </script>
 </body>
