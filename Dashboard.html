@@ -263,7 +263,7 @@
     .p-months { margin-top:10px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:6px; }
     .view.sub { max-width:720px; margin:0 auto; min-height:100dvh; }
     .p-sticky { position:sticky; top:0; z-index:10; background:var(--wash); }
-    .p-hero { border-radius:0 0 22px 22px; padding-top:calc(12px + env(safe-area-inset-top)); }
+    .p-hero { box-shadow:0 14px 26px -8px rgba(11,26,74,.45); position:relative; z-index:2; border-radius:0 0 22px 22px; padding-top:calc(12px + env(safe-area-inset-top)); }
     .pg-body { padding:12px 14px 40px; display:grid; gap:10px; }
     .pg-body .rank-list { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:8px; box-shadow:var(--shadow); }
     .p-chart { margin:12px 14px 0; background:linear-gradient(180deg,#cfdeff,#e2ebff); border:1px solid #b9ccfa; border-radius:16px; padding:8px 6px 0; box-shadow:inset 0 1px 0 rgba(255,255,255,.6); }
@@ -271,6 +271,38 @@
     .p-chart .month:hover { background:rgba(255,255,255,.45); }
     .p-chart .month[aria-pressed="true"] { background:#fff; box-shadow:0 4px 12px rgba(37,84,232,.18); }
     .p-list { padding:8px 14px 60px; }
+    .p-sticky .l-search { padding:10px 14px 4px; }
+    .brk { margin:12px 0 0; padding:0 14px; display:flex; align-items:center; gap:8px; }
+    .brk-row { flex:1; min-width:0; display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; padding:2px 0 4px; -webkit-overflow-scrolling:touch; }
+    .brk-row::-webkit-scrollbar { display:none; }
+    .bk { flex-shrink:0; border:1px solid var(--line); background:#fff; border-radius:13px; padding:6px 12px; text-align:left; line-height:1.25; color:var(--muted); box-shadow:var(--shadow); }
+    .bk b { display:block; font-size:12px; color:var(--ink); font-weight:700; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .bk span { font-size:11.5px; font-weight:800; color:var(--blue-600); }
+    .bk[aria-pressed="true"] { background:var(--blue-600); border-color:var(--blue-600); }
+    .bk[aria-pressed="true"] b, .bk[aria-pressed="true"] span { color:#fff; }
+    .brk-open { flex-shrink:0; width:38px; height:38px; border-radius:12px; border:1px solid #cfdbff; background:var(--blue-50); color:var(--blue-600); display:grid; place-items:center; }
+    .sheet-bg { position:fixed; inset:0; z-index:60; background:rgba(8,16,48,.5); display:flex; align-items:flex-end; justify-content:center; animation:fade-up .2s ease; }
+    .sheet-bg[hidden] { display:none; }
+    .sheet { width:100%; max-width:560px; max-height:82dvh; background:#fff; border-radius:24px 24px 0 0; display:flex; flex-direction:column; box-shadow:0 -20px 50px rgba(8,16,48,.35); }
+    .sheet-h { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 18px 10px; }
+    .sheet-h h3 { font-size:17px; font-weight:800; letter-spacing:-.02em; }
+    .sheet-h small { display:block; font-size:12px; color:var(--muted); font-weight:600; margin-top:2px; }
+    .sheet-x { width:36px; height:36px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--muted); }
+    .sheet-b { overflow-y:auto; padding:4px 14px calc(18px + env(safe-area-inset-bottom)); display:grid; gap:8px; }
+    .bk-item { display:grid; gap:6px; text-align:left; border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:#fff; }
+    .bk-item[aria-pressed="true"] { border-color:var(--blue-500); background:var(--blue-50); }
+    .bk-top { display:flex; justify-content:space-between; gap:10px; font-weight:700; font-size:13.5px; }
+    .bk-top span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .bk-bar { height:6px; border-radius:99px; background:var(--blue-100); overflow:hidden; }
+    .bk-bar i { display:block; height:100%; background:linear-gradient(90deg,var(--blue-500),var(--blue-600)); border-radius:99px; }
+    .bk-meta { font-size:11.5px; color:var(--muted); font-weight:600; display:flex; justify-content:space-between; }
+    .nw { display:flex; gap:8px; align-items:center; padding:9px 12px; border-radius:12px; background:#fff7e6; color:#8a5a00; border:1px solid #f4dca8; font-size:12.5px; font-weight:700; }
+    .nw[hidden] { display:none; }
+    .nw.ok { background:#eaf7ee; color:#1c6b3a; border-color:#bfe6cc; }
+    .used { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
+    .used::-webkit-scrollbar { display:none; }
+    .used button { flex-shrink:0; border:1px solid #cfdbff; background:var(--blue-50); color:var(--blue-600); border-radius:999px; height:30px; padding:0 12px; font-size:12px; font-weight:700; }
+    .used[hidden] { display:none; }
     .day-head {  padding:8px 4px 6px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:800; background:var(--wash); display:flex; justify-content:space-between; }
     .tx {
       display:grid; grid-template-columns:46px minmax(0,1fr) auto; gap:12px; align-items:center;
@@ -337,7 +369,28 @@
     .navtile small { font-size:11.5px; color:var(--muted); font-weight:600; }
     .navtile em { display:none; }
     .navtile span { width:100%; }
-    .stack { display:grid; gap:14px; margin-top:14px; }
+    /* Sticky dock: total + 3 tiles shrink on scroll */
+    .dock { position:sticky; top:var(--topH,64px); z-index:15; background:var(--wash); margin:0 calc(-1 * clamp(14px,3vw,28px)); padding:6px clamp(14px,3vw,28px) 10px; transition:box-shadow .25s; }
+    .dock .hero { transition:padding .28s ease, border-radius .28s ease; }
+    .dock .hero-total { transition:font-size .28s ease, margin .28s ease; }
+    .dock .hero-label, .dock .hero-stats { transition:max-height .28s ease, opacity .2s ease, margin .28s ease; max-height:90px; overflow:hidden; }
+    .dock .navtiles { margin-top:10px; }
+    .dock .navtile { transition:padding .28s ease, gap .28s ease, flex-direction .28s; }
+    .dock .navtile i { transition:width .28s, height .28s, font-size .28s; }
+    .dock .navtile small { transition:max-height .28s ease, opacity .2s ease; max-height:20px; overflow:hidden; }
+    .dock.compact { box-shadow:0 12px 22px -10px rgba(11,26,74,.35); }
+    .dock.compact .hero { padding:10px 18px; border-radius:18px; box-shadow:0 8px 18px rgba(11,26,74,.22); }
+    .dock.compact .hero::after { display:none; }
+    .dock.compact .hero-label, .dock.compact .hero-stats { max-height:0; opacity:0; margin-top:0; }
+    .dock.compact .hero-total { font-size:26px; margin-top:0; }
+    .dock.compact .navtiles { margin-top:8px; }
+    .dock.compact .navtile { flex-direction:row; align-items:center; padding:7px 9px; gap:7px; border-radius:14px; }
+    .dock.compact .navtile { justify-content:center; }
+    .dock.compact .navtile i { display:none; }
+    .dock.compact .navtile span { text-align:center; }
+    .dock.compact .navtile small { max-height:0; opacity:0; }
+    .dock.compact .navtile b { font-size:12.5px; }
+    .stack { display:grid; gap:14px; margin-top:6px; }
     .grid2 { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
     @media (min-width:760px) { .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .link { border:0; background:var(--blue-50); color:var(--blue-600); font-weight:800; font-size:12px; border-radius:999px; padding:5px 12px; }
@@ -405,6 +458,7 @@
 <main id="v-home" class="view">
   <div class="notice" id="notice" hidden><span id="notice-text"></span><button class="btn-ghost" id="connect" type="button" hidden>Connect Google</button></div>
   <div id="report" hidden>
+    <div class="dock" id="dock">
     <section class="hero">
       <div class="hero-label" id="hero-label">Total Expenses</div>
       <div class="hero-total num" id="total"></div>
@@ -417,6 +471,7 @@
       <button class="navtile" id="open-all" type="button"><i>≡</i><span><b>Transactions</b><small id="count"></small></span></button>
       <button class="navtile" id="go-cats" type="button"><i>◈</i><span><b>Categories</b><small id="cat-count"></small></span></button>
       <button class="navtile" id="go-people" type="button"><i>☺</i><span><b>People</b><small id="people-count"></small></span></button>
+    </div>
     </div>
     <div class="stack">
       <section class="card">
@@ -451,9 +506,9 @@
       <button class="p-ic" type="button" id="l-back" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="p-id"><h2 id="l-title"></h2><div class="p-kind" id="l-sub"></div></div>
     </div>
-  </div></div>
+  </div>
+  <div class="l-search"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="l-search" type="search" placeholder="Search" autocomplete="off" aria-label="Search list"></label></div></div>
   <div class="pg-body">
-    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="l-search" type="search" placeholder="Search" autocomplete="off" aria-label="Search list"></label>
     <div class="rank-list" id="l-list"></div>
   </div>
 </section>
@@ -483,6 +538,7 @@
       </label>
     </div>
   </div>
+  <div class="brk" id="brk" hidden><div class="brk-row" id="brk-row"></div><button type="button" class="brk-open" id="brk-open" aria-label="Open breakdown" title="Breakdown"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
   <div class="p-chart"><div class="months mini" id="p-months"></div></div>
   <div class="p-list" id="p-list"></div>
 </section>
@@ -500,14 +556,12 @@
       </div>
       <label class="field">Person / Supplier<input id="entry-person" list="payee-options" maxlength="120" autocomplete="off" required placeholder="Search or type a name"></label>
       <datalist id="payee-options"></datalist>
-      <div class="pills" id="payee-pills">
-        <button type="button" class="pill" id="new-person" aria-pressed="false">+ New person</button>
-        <button type="button" class="pill" id="new-supplier" aria-pressed="false">+ New supplier</button>
-        <span class="locked" id="person-locked" hidden>✓ Selected from panel</span>
-      </div>
+      <div class="nw" id="person-hint" hidden></div>
+      <div class="used" id="person-used" hidden></div>
+      <span class="locked" id="person-locked" hidden>✓ Selected from panel</span>
       <label class="field">Category<input id="entry-category" list="category-options" maxlength="120" autocomplete="off" required placeholder="Search or type a category"></label>
       <datalist id="category-options"></datalist>
-      <div class="pills"><button type="button" class="pill" id="new-category" aria-pressed="false">+ New category</button></div>
+      <div class="nw" id="cat-hint" hidden></div>
       <label class="field">Description<textarea id="entry-description" rows="2" maxlength="600" required placeholder="What was this for?"></textarea></label>
       <label class="field">Remarks (optional)<textarea id="entry-remarks" rows="2" maxlength="1000"></textarea></label>
       <p class="f-status" id="entry-status" role="alert"></p>
@@ -519,6 +573,7 @@
   </form>
 </section>
 
+<div class="sheet-bg" id="sheet-bg" hidden><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-h"><div><h3 id="sheet-title"></h3><small id="sheet-sub"></small></div><button type="button" class="sheet-x" id="sheet-x" aria-label="Close">✕</button></div><div class="sheet-b" id="sheet-b"></div></div></div>
 <div class="toasts" id="toasts"></div>
 
 <script>
@@ -923,13 +978,13 @@ function render() {
 $('month-clear').onclick = () => { selectedMonth = ''; render(); };
 
 /* ================= Individual panel ================= */
-let panel = { key: '', filter: null, month: '', limit: 60 };
+let panel = { key: '', filter: null, month: '', sub: '', limit: 60 };
 const inFilter = r => !panel.filter || (panel.filter.type === 'category' ? (r.category || 'Uncategorized') === panel.filter.value : (r.person || 'Unassigned') === panel.filter.value);
 function searchText(r) { return [r.person, r.category, r.description, r.remarks, r.date, dateFmt.format(parseDate(r.date)), String(r.amount), nf.format(r.amount)].join(' ').toLowerCase(); }
 function openPanel(filter) {
   const key = filter ? filter.type + '/' + filter.value : 'all';
   if (panel.key === key) { renderPanel(); return; }
-  panel = { key, filter, month: filter ? selectedMonth : '', limit: 60 };
+  panel = { key, filter, month: filter ? selectedMonth : '', sub: '', limit: 60 };
   $('p-search').value = '';
   const f = filter;
   $('p-avatar').className = 'avatar' + (!f ? ' all' : f.type === 'category' ? ' cat' : '');
@@ -941,6 +996,45 @@ function openPanel(filter) {
   $('p-add').innerHTML = '<span class="plus">+</span>' + (f ? 'Add for this' : 'Add entry');
   renderPanel();
 }
+function drawBreakdown(baseAll, subOf, subField) {
+  const box = $('brk');
+  if (!subField) { box.hidden = true; return; }
+  const src = panel.month ? baseAll.filter(r => r.date.startsWith(panel.month + '-')) : baseAll;
+  const cnt = new Map(); src.forEach(r => cnt.set(subOf(r), (cnt.get(subOf(r)) || 0) + 1));
+  const groups = group(src, subOf).map(([k, v]) => [k, v, cnt.get(k)]).sort((a, b) => b[1] - a[1]);
+  box.hidden = groups.length < 2;
+  const row = $('brk-row'); const keep = row.scrollLeft; row.replaceChildren();
+  const mk = (label, amt, key) => {
+    const b = el('button', 'bk'); b.type = 'button'; b.setAttribute('aria-pressed', String(panel.sub === key));
+    b.append(el('b', null, label), el('span', 'num', compact(amt)));
+    b.onclick = () => { panel.sub = panel.sub === key ? '' : key; panel.limit = 60; renderPanel(); };
+    row.append(b);
+  };
+  mk('All', groups.reduce((t, g) => t + g[1], 0), ''); groups.forEach(([k, a]) => mk(k, a, k));
+  row.scrollLeft = keep;
+  box._groups = { groups, total: groups.reduce((t, g) => t + g[1], 0), field: subField };
+}
+function openSheet() {
+  const info = $('brk')._groups; if (!info) return;
+  const isCat = info.field === 'category';
+  $('sheet-title').textContent = (isCat ? 'Categories' : 'People and suppliers') + ' of ' + (panel.filter ? panel.filter.value : '');
+  $('sheet-sub').textContent = money(info.total) + (panel.month ? ' in ' + monthLong.format(parseDate(panel.month + '-01')) : ' in total');
+  const b = $('sheet-b'); b.replaceChildren();
+  const max = info.groups[0] ? info.groups[0][1] : 1;
+  info.groups.forEach(([k, a, n]) => {
+    const it = el('button', 'bk-item'); it.type = 'button'; it.setAttribute('aria-pressed', String(panel.sub === k));
+    const top = el('div', 'bk-top'); top.append(el('span', null, k), el('span', 'num', money(a)));
+    const bar = el('div', 'bk-bar'); const fill = el('i'); fill.style.width = Math.max(3, a / max * 100) + '%'; bar.append(fill);
+    const meta = el('div', 'bk-meta'); meta.append(el('span', null, nf.format(n) + (n === 1 ? ' entry' : ' entries')), el('span', null, (info.total ? (a / info.total * 100).toFixed(1) : '0') + '%'));
+    it.append(top, bar, meta);
+    it.onclick = () => { panel.sub = panel.sub === k ? '' : k; panel.limit = 60; closeSheet(); renderPanel(); };
+    b.append(it);
+  });
+  $('sheet-bg').hidden = false;
+}
+function closeSheet() { $('sheet-bg').hidden = true; }
+$('brk-open').onclick = openSheet; $('sheet-x').onclick = closeSheet;
+$('sheet-bg').addEventListener('click', e => { if (e.target === $('sheet-bg')) closeSheet(); });
 function monthChips(container, rows, active, onPick) {
   const months = group(rows, r => r.date.slice(0,7)).sort(([a],[b]) => a.localeCompare(b));
   container.replaceChildren();
@@ -957,7 +1051,12 @@ function monthChips(container, rows, active, onPick) {
 }
 function renderPanel() {
   if ($('p-rename').hidden) $('p-edit').hidden = !renamable();
-  const all = view.filter(inFilter);
+  const baseAll = view.filter(inFilter);
+  const subField = !panel.filter ? '' : panel.filter.type === 'category' ? 'person' : 'category';
+  const subOf = r => (subField === 'person' ? (r.person || 'Unassigned') : (r.category || 'Uncategorized'));
+  if (panel.sub && !baseAll.some(r => subOf(r) === panel.sub)) panel.sub = '';
+  const all = panel.sub ? baseAll.filter(r => subOf(r) === panel.sub) : baseAll;
+  drawBreakdown(baseAll, subOf, subField);
   const terms = $('p-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (panel.month && !all.some(r => r.date.startsWith(panel.month + '-'))) panel.month = '';
   const rows = all.filter(r => (!panel.month || r.date.startsWith(panel.month + '-')) && terms.every(t => searchText(r).includes(t)));
@@ -965,7 +1064,8 @@ function renderPanel() {
   const t = sum(rows);
   $('p-total').innerHTML = moneyHTML(t);
   const base = $('p-total-label').dataset.base;
-  $('p-total-label').textContent = narrowed ? (panel.month ? monthLong.format(parseDate(panel.month + '-01')) : 'Filtered') + ' · of ' + nf.format(sum(all)) : base;
+  const tag = [panel.sub, panel.month ? monthLong.format(parseDate(panel.month + '-01')) : ''].filter(Boolean).join(' · ');
+  $('p-total-label').textContent = (narrowed || panel.sub) ? (tag || 'Filtered') + ' · of ' + nf.format(sum(baseAll)) : base;
   const lastRow = all[0];
   $('p-kind').textContent = (!panel.filter ? 'Ledger' : panel.filter.type === 'category' ? 'Category' : 'Supplier') + ' · ' + nf.format(all.length) + ' entries' + (lastRow ? ' · last ' + shortDate.format(parseDate(lastRow.date)) : '');
   $('p-match').textContent = terms.length ? nf.format(rows.length) + ' found' : '';
@@ -1072,7 +1172,7 @@ function doDelete(r, card) {
 }
 
 /* ================= Entry form ================= */
-let entry = { row: null, payeeKind: '', newCategory: false, preset: null };
+let entry = { row: null, preset: null };
 let entryReady = false;
 function options(id, values) {
   const list = [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b));
@@ -1081,7 +1181,7 @@ function options(id, values) {
 function setPill(id, on) { $(id).setAttribute('aria-pressed', String(on)); }
 function openEntry({ row = null, preset = null } = {}) {
   if (!canWrite) return;
-  entry = { row, payeeKind: '', newCategory: false, preset };
+  entry = { row, preset };
   options('payee-options', view.map(r => r.person));
   options('category-options', view.map(r => r.category));
   $('entry-title').textContent = row ? 'Edit Entry' : 'New Entry';
@@ -1096,15 +1196,28 @@ function openEntry({ row = null, preset = null } = {}) {
   $('entry-remarks').value = row?.remarks || '';
   const locked = preset?.type === 'person' && !row;
   $('person-locked').hidden = !locked;
-  $('new-person').hidden = $('new-supplier').hidden = locked;
-  ['new-person','new-supplier','new-category'].forEach(id => setPill(id, false));
+  entryHints();
   $('entry-status').textContent = '';
   entryReady = true; go('/entry');
   setTimeout(() => (preset?.type === 'person' || row ? $('entry-amount') : $('entry-person')).focus(), 120);
 }
-$('new-person').onclick = () => { entry.payeeKind = entry.payeeKind === 'Person' ? '' : 'Person'; setPill('new-person', entry.payeeKind === 'Person'); setPill('new-supplier', false); $('entry-person').focus(); };
-$('new-supplier').onclick = () => { entry.payeeKind = entry.payeeKind === 'Supplier' ? '' : 'Supplier'; setPill('new-supplier', entry.payeeKind === 'Supplier'); setPill('new-person', false); $('entry-person').focus(); };
-$('new-category').onclick = () => { entry.newCategory = !entry.newCategory; setPill('new-category', entry.newCategory); $('entry-category').focus(); };
+function entryHints() {
+  const person = $('entry-person').value.trim(), cat = $('entry-category').value.trim();
+  const kp = person && view.some(r => keyOf(r.person) === keyOf(person));
+  const kc = cat && view.some(r => keyOf(r.category) === keyOf(cat));
+  const ph = $('person-hint'), ch = $('cat-hint');
+  if (entry.preset?.type === 'person' && !entry.row) $('person-locked').hidden = keyOf(person) !== keyOf(entry.preset.value);
+  ph.hidden = !person || kp; ph.className = 'nw'; ph.textContent = 'New person or supplier "' + person + '". It will be added automatically.';
+  ch.hidden = !cat || kc; ch.className = 'nw'; ch.textContent = 'New category "' + cat + '". It will be added automatically.';
+  const used = $('person-used'); used.replaceChildren();
+  if (kp) {
+    const cats = group(view.filter(r => keyOf(r.person) === keyOf(person)), r => r.category || 'Uncategorized').sort((x, y) => y[1] - x[1]);
+    cats.forEach(([c]) => { const b = el('button', null, c); b.type = 'button'; b.onclick = () => { $('entry-category').value = c; entryHints(); }; used.append(b); });
+    used.hidden = !cats.length;
+  } else used.hidden = true;
+}
+$('entry-person').addEventListener('input', entryHints);
+$('entry-category').addEventListener('input', entryHints);
 $('entry-close').onclick = $('entry-cancel').onclick = () => { entryReady = false; back(); };
 $('expense-form').addEventListener('submit', ev => {
   ev.preventDefault();
@@ -1118,12 +1231,10 @@ $('expense-form').addEventListener('submit', ev => {
   if (!description) return err('Enter a description.');
   const knownP = view.find(r => keyOf(r.person) === keyOf(person));
   const knownC = view.find(r => keyOf(r.category) === keyOf(category));
-  if (!knownP && !entry.payeeKind) return err('New name. Tap "+ New person" or "+ New supplier" to confirm.');
-  if (!knownC && !entry.newCategory) return err('New category. Tap "+ New category" to confirm.');
   const data = {
     date, amount: String(Math.round(amount * 100) / 100),
     person: knownP ? knownP.person : person, category: knownC ? knownC.category : category,
-    payeeKind: knownP ? (knownP.payeeKind || '') : entry.payeeKind,
+    payeeKind: knownP ? (knownP.payeeKind || '') : '',
     description, remarks: $('entry-remarks').value.trim()
   };
   const r = entry.row;
@@ -1147,6 +1258,20 @@ $('install-app').onclick = async () => {
 };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && haveData && !queue.length) refresh({ quiet: true }); });
+
+/* ================= Sticky dock shrink ================= */
+(function dock() {
+  const d = $('dock'), top = $('top');
+  const setTop = () => document.documentElement.style.setProperty('--topH', top.offsetHeight + 'px');
+  setTop(); addEventListener('resize', setTop);
+  let on = false;
+  addEventListener('scroll', () => {
+    if (cur_view !== 'home') return;
+    const y = scrollY;
+    if (!on && y > 70) { on = true; d.classList.add('compact'); }
+    else if (on && y < 6) { on = false; d.classList.remove('compact'); }
+  }, { passive: true });
+})();
 
 /* ================= Pages and navigation ================= */
 let cur_view = 'home', depth = 0; const scrollMemo = {};
