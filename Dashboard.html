@@ -288,7 +288,8 @@
     .sheet-h h3 { font-size:17px; font-weight:800; letter-spacing:-.02em; }
     .sheet-h small { display:block; font-size:12px; color:var(--muted); font-weight:600; margin-top:2px; }
     .sheet-x { width:36px; height:36px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--muted); }
-    .sheet-b { overflow-y:auto; padding:4px 14px calc(18px + env(safe-area-inset-bottom)); display:grid; gap:8px; }
+    .sheet-bg { overscroll-behavior:contain; touch-action:none; }
+    .sheet-b { touch-action:pan-y; overscroll-behavior:contain; overflow-y:auto; padding:4px 14px calc(18px + env(safe-area-inset-bottom)); display:grid; gap:8px; }
     .bk-item { display:grid; gap:6px; text-align:left; border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:#fff; }
     .bk-item[aria-pressed="true"] { border-color:var(--blue-500); background:var(--blue-50); }
     .bk-top { display:flex; justify-content:space-between; gap:10px; font-weight:700; font-size:13.5px; }
@@ -361,7 +362,7 @@
 
     /* Home dashboard */
     .navtiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; }
-    .navtile { display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left; padding:12px 11px; border-radius:18px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); min-width:0; transition:transform .15s, box-shadow .15s; }
+    .navtile { display:flex; flex-direction:column; align-items:stretch; gap:8px; text-align:left; padding:12px 11px; border-radius:18px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); min-width:0; transition:transform .15s, box-shadow .15s; }
     .navtile:active { transform:scale(.97); }
     .navtile i { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-style:normal; font-size:17px; background:var(--blue-100); color:var(--blue-600); flex-shrink:0; }
     .navtile span { min-width:0; flex:1; display:grid; }
@@ -369,27 +370,19 @@
     .navtile small { font-size:11.5px; color:var(--muted); font-weight:600; }
     .navtile em { display:none; }
     .navtile span { width:100%; }
-    /* Sticky dock: total + 3 tiles shrink on scroll */
-    .dock { position:sticky; top:var(--topH,64px); z-index:15; background:var(--wash); margin:0 calc(-1 * clamp(14px,3vw,28px)); padding:6px clamp(14px,3vw,28px) 10px; transition:box-shadow .25s; }
-    .dock .hero { transition:padding .28s ease, border-radius .28s ease; }
-    .dock .hero-total { transition:font-size .28s ease, margin .28s ease; }
-    .dock .hero-label, .dock .hero-stats { transition:max-height .28s ease, opacity .2s ease, margin .28s ease; max-height:90px; overflow:hidden; }
-    .dock .navtiles { margin-top:10px; }
-    .dock .navtile { transition:padding .28s ease, gap .28s ease, flex-direction .28s; }
-    .dock .navtile i { transition:width .28s, height .28s, font-size .28s; }
-    .dock .navtile small { transition:max-height .28s ease, opacity .2s ease; max-height:20px; overflow:hidden; }
-    .dock.compact { box-shadow:0 12px 22px -10px rgba(11,26,74,.35); }
-    .dock.compact .hero { padding:10px 18px; border-radius:18px; box-shadow:0 8px 18px rgba(11,26,74,.22); }
-    .dock.compact .hero::after { display:none; }
-    .dock.compact .hero-label, .dock.compact .hero-stats { max-height:0; opacity:0; margin-top:0; }
-    .dock.compact .hero-total { font-size:26px; margin-top:0; }
-    .dock.compact .navtiles { margin-top:8px; }
-    .dock.compact .navtile { flex-direction:row; align-items:center; padding:7px 9px; gap:7px; border-radius:14px; }
-    .dock.compact .navtile { justify-content:center; }
-    .dock.compact .navtile i { display:none; }
-    .dock.compact .navtile span { text-align:center; }
-    .dock.compact .navtile small { max-height:0; opacity:0; }
-    .dock.compact .navtile b { font-size:12.5px; }
+    /* Sticky dock: layout height is fixed, only the inner visual shrinks with scroll (--p 0..1), so no feedback loop */
+    .dock { position:sticky; top:var(--topH,64px); z-index:15; margin:0 calc(-1 * clamp(14px,3vw,28px)); pointer-events:none; --p:0; }
+    .dock-in { position:absolute; left:0; right:0; top:0; pointer-events:auto; background:var(--wash); padding:6px clamp(14px,3vw,28px) calc(10px - 2px*var(--p)); box-shadow:0 14px 22px -12px rgba(11,26,74,calc(.4*var(--p))); will-change:contents; }
+    .dock .hero { padding:calc(clamp(18px,3.5vw,28px) - 10px*var(--p)) calc(clamp(18px,3.5vw,28px) - 6px*var(--p)); border-radius:calc(24px - 6px*var(--p)); box-shadow:0 calc(20px - 12px*var(--p)) calc(40px - 22px*var(--p)) rgba(11,26,74,.28); }
+    .dock .hero::after { opacity:calc(1 - var(--p)); }
+    .dock .hero-total { font-size:calc(clamp(32px,8vw,56px) * (1 - .32*var(--p))); margin-top:calc(8px*(1 - var(--p))); }
+    .dock .hero-label { max-height:calc(24px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
+    .dock .hero-stats { margin-top:calc(20px*(1 - var(--p))); max-height:calc(90px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
+    .dock .navtiles { margin-top:calc(14px - 6px*var(--p)); }
+    .dock .navtile { padding:calc(12px - 5px*var(--p)) 11px; gap:calc(8px*(1 - var(--p))); border-radius:calc(18px - 4px*var(--p)); }
+    .dock .navtile i { height:calc(38px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
+    .dock .navtile span { text-align:left; }
+    .dock .navtile small { max-height:calc(18px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
     .stack { display:grid; gap:14px; margin-top:6px; }
     .grid2 { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
     @media (min-width:760px) { .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -458,7 +451,7 @@
 <main id="v-home" class="view">
   <div class="notice" id="notice" hidden><span id="notice-text"></span><button class="btn-ghost" id="connect" type="button" hidden>Connect Google</button></div>
   <div id="report" hidden>
-    <div class="dock" id="dock">
+    <div class="dock" id="dock"><div class="dock-in" id="dock-in">
     <section class="hero">
       <div class="hero-label" id="hero-label">Total Expenses</div>
       <div class="hero-total num" id="total"></div>
@@ -472,7 +465,7 @@
       <button class="navtile" id="go-cats" type="button"><i>◈</i><span><b>Categories</b><small id="cat-count"></small></span></button>
       <button class="navtile" id="go-people" type="button"><i>☺</i><span><b>People</b><small id="people-count"></small></span></button>
     </div>
-    </div>
+    </div></div>
     <div class="stack">
       <section class="card">
         <div class="card-head"><h2><i>▥</i>Monthly Expenses</h2><span class="chip" id="month-chip" hidden><span id="month-chip-text"></span><button type="button" id="month-clear" aria-label="Clear month">✕</button></span></div>
@@ -938,6 +931,7 @@ $('go-cats').onclick = $('more-cats').onclick = () => go('/cats');
 $('go-people').onclick = $('more-people').onclick = () => go('/people');
 
 function render() {
+  setTimeout(() => window.dockSync && window.dockSync(), 0);
   const rows = view;
   $('total').innerHTML = moneyHTML(sum(rows));
   $('count').textContent = nf.format(rows.length) + ' entries';
@@ -1030,9 +1024,15 @@ function openSheet() {
     it.onclick = () => { panel.sub = panel.sub === k ? '' : k; panel.limit = 60; closeSheet(); renderPanel(); };
     b.append(it);
   });
-  $('sheet-bg').hidden = false;
+  lockScroll(true); $('sheet-bg').hidden = false;
 }
-function closeSheet() { $('sheet-bg').hidden = true; }
+let lockY = 0;
+function lockScroll(on) {
+  const b = document.body;
+  if (on) { lockY = scrollY; b.style.position = 'fixed'; b.style.top = -lockY + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%'; }
+  else { b.style.position = b.style.top = b.style.left = b.style.right = b.style.width = ''; scrollTo(0, lockY); }
+}
+function closeSheet() { if (!$('sheet-bg').hidden) { $('sheet-bg').hidden = true; lockScroll(false); } }
 $('brk-open').onclick = openSheet; $('sheet-x').onclick = closeSheet;
 $('sheet-bg').addEventListener('click', e => { if (e.target === $('sheet-bg')) closeSheet(); });
 function monthChips(container, rows, active, onPick) {
@@ -1259,18 +1259,31 @@ $('install-app').onclick = async () => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && haveData && !queue.length) refresh({ quiet: true }); });
 
-/* ================= Sticky dock shrink ================= */
+/* ================= Sticky dock shrink (scroll-linked, layout height fixed) ================= */
+let dockMeasure = () => {};
 (function dock() {
-  const d = $('dock'), top = $('top');
-  const setTop = () => document.documentElement.style.setProperty('--topH', top.offsetHeight + 'px');
-  setTop(); addEventListener('resize', setTop);
-  let on = false;
-  addEventListener('scroll', () => {
-    if (cur_view !== 'home') return;
-    const y = scrollY;
-    if (!on && y > 70) { on = true; d.classList.add('compact'); }
-    else if (on && y < 6) { on = false; d.classList.remove('compact'); }
-  }, { passive: true });
+  const d = $('dock'), inner = $('dock-in'), top = $('top');
+  let RANGE = 200; let ticking = false, last = -1;
+  const apply = () => {
+    ticking = false;
+    const p = cur_view === 'home' ? Math.min(1, Math.max(0, scrollY / RANGE)) : 0;
+    if (Math.abs(p - last) < .004) return; last = p;
+    d.style.setProperty('--p', p.toFixed(3));
+  };
+  dockMeasure = () => {
+    if ($('report').hidden || cur_view !== 'home') return;
+    document.documentElement.style.setProperty('--topH', top.offsetHeight + 'px');
+    const keep = d.style.getPropertyValue('--p') || '0';
+    d.style.setProperty('--p', '0');
+    const h = inner.offsetHeight; if (h) d.style.height = h + 'px';
+    d.style.setProperty('--p', '1'); const c = inner.offsetHeight; if (h && c) RANGE = Math.max(80, h - c);
+    d.style.setProperty('--p', keep);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
+  addEventListener('resize', () => { dockMeasure(); apply(); });
+  addEventListener('load', () => { dockMeasure(); apply(); });
+  new MutationObserver(() => { setTimeout(() => { dockMeasure(); apply(); }, 30); }).observe($('report'), { attributes: true, attributeFilter: ['hidden'] });
+  window.dockSync = () => requestAnimationFrame(() => { dockMeasure(); apply(); });
 })();
 
 /* ================= Pages and navigation ================= */
@@ -1283,6 +1296,7 @@ function showView(name) {
   $('top').hidden = name !== 'home';
   document.body.classList.toggle('sub', name !== 'home');
   cur_view = name;
+  if (name === 'home') setTimeout(() => window.dockSync && window.dockSync(), 0);
 }
 function route(isBack) {
   const parts = location.hash.replace(/^#\/?/, '').split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });

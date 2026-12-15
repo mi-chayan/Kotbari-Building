@@ -77,3 +77,7 @@ Expenses by month appears first and is the only interactive chart. Selecting a m
 - Home: Transactions button moved into the tile row left of Categories and People; removed from the total card. sw cache v15.
 - Detail page: month bar graph area now has its own soft blue shade, selected bar turns white. sw cache v16.
 - Splash v4: no dot. Top and bottom gold lines draw out together while Muzayyana Palace rises between them, moving blue background lights and drifting grid, then Construction Ledger, then app. sw cache v17.
+
+## 15 Dec 2026 Popup scroll lock
+- Breakdown popup now locks the page behind it (body fixed, position restored on close). sw.js cache v21.
+- Also logged: scroll shrink fix (scroll-linked dock, fixed layout height, cache v20).
