@@ -263,6 +263,7 @@
     .p-months { margin-top:10px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:6px; }
     .view.sub { max-width:720px; margin:0 auto; min-height:100dvh; }
     .p-sticky { position:sticky; top:0; z-index:10; background:var(--wash); }
+    #v-detail .p-sticky { padding-bottom:10px; box-shadow:0 12px 18px -14px rgba(11,26,74,.45); }
     .p-hero { box-shadow:0 14px 26px -8px rgba(11,26,74,.45); position:relative; z-index:2; border-radius:0 0 22px 22px; padding-top:calc(12px + env(safe-area-inset-top)); }
     .pg-body { padding:12px 14px 40px; display:grid; gap:10px; }
     .pg-body .rank-list { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:8px; box-shadow:var(--shadow); }
@@ -528,9 +529,9 @@
         <span class="count" id="p-match"></span>
       </label>
     </div>
-  </div>
   <div class="brk" id="brk" hidden><div class="brk-row" id="brk-row"></div><button type="button" class="brk-open" id="brk-open" aria-label="Open breakdown" title="Breakdown"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
   <div class="p-chart"><div class="months mini" id="p-months"></div></div>
+  </div>
   <div class="p-list" id="p-list"></div>
 </section>
 
