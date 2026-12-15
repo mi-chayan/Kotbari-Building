@@ -63,3 +63,11 @@ Expenses by month appears first and is the only interactive chart. Selecting a m
 - Individual panel: own hero with total, filtered total, entries, average, last payment, built-in search, month chart, grouped list. Add for this button prefills the person (and their last category) or the category. Header search button removed.
 - Background write queue saved in browser storage. Add, edit and delete show instantly and sync in order, retry on network loss, survive reload.
 - GitHub push still pending: Chrome is signed in as enkorebd-commits, which cannot push to mi-chayan/Kotbari-Building. Upload Dashboard.html, sw.js (cache v10), manifest.webmanifest, index.html.
+
+## 15 Dec 2026 (update 2)
+- Search box added above Categories and People & Suppliers lists (rank numbers stay true while filtered).
+- Every transaction card now shows full details: weekday date, when, payee, type, category, amount, entry number, share of total, running total, sheet row, added by, description, remarks.
+- sw.js cache bumped to v11. Upload Dashboard.html and sw.js to GitHub.
+- index.html is now an invisible instant redirect (removed the extra first page flash). Upload index.html too.
+- Splash rebuilt as one flow: flat #0b1a4a like the Android launch splash, icon holds centered, glides up, name rises letter by letter, then the app fades in (about 3 s).
+- Splash v3: no icon (Android already shows it). Gold line draws with a glow dot, "Muzayyana Palace" rises letter by letter, second line, Construction Ledger, fade to app (about 2.7 s).

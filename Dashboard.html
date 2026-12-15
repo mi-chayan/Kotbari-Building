@@ -37,31 +37,35 @@
     /* ---------- Splash ---------- */
     #splash {
       position:fixed; inset:0; z-index:100; display:grid; place-items:center; overflow:hidden;
-      background:radial-gradient(120% 80% at 50% 0%, #1d3fa8 0%, #0b1a4a 52%, #050c26 100%);
+      background:#0b1a4a;
       transition:opacity .55s ease, transform .55s cubic-bezier(.6,0,.3,1), visibility .55s;
     }
     #splash.out { opacity:0; transform:scale(1.06); visibility:hidden; }
+    #splash .splash-bg { position:absolute; inset:0; background:radial-gradient(120% 80% at 50% 0%, #1d3fa8 0%, #0b1a4a 52%, #050c26 100%); animation:bg-in 1s .3s ease both; }
     #splash::before {
-      content:''; position:absolute; inset:-40%;
+      content:''; position:absolute; inset:-40%; opacity:0; animation:sweep 3.2s linear infinite, bg-in 1s .5s ease forwards;
       background:conic-gradient(from 0deg, transparent 0 70%, rgba(107,147,255,.18) 80%, transparent 90%);
       animation:sweep 3.2s linear infinite;
     }
     #splash::after {
       content:''; position:absolute; inset:0;
       background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-      background-size:36px 36px; mask-image:radial-gradient(circle at 50% 45%, #000 0, transparent 65%);
+      background-size:36px 36px; mask-image:radial-gradient(circle at 50% 45%, #000 0, transparent 65%); opacity:0; animation:bg-in 1s .6s ease forwards;
     }
     .splash-inner { position:relative; z-index:1; display:grid; justify-items:center; gap:22px; padding:24px; text-align:center; }
-    .splash-mark { width:96px; height:96px; position:relative; animation:mark-pop .8s cubic-bezier(.2,1.3,.3,1) both; }
-    .splash-mark::before { content:''; position:absolute; inset:-18px; border-radius:40px; background:radial-gradient(circle, rgba(107,147,255,.55), transparent 70%); animation:glow 1.6s .3s ease-out both; }
-    .splash-mark svg { position:relative; width:100%; height:100%; filter:drop-shadow(0 14px 30px rgba(0,0,0,.45)); }
-    .splash-mark .sm-art { transform-origin:16px 24px; animation:art-rise .7s .35s cubic-bezier(.2,.8,.2,1) both; }
-    .splash-title { font-size:clamp(30px, 8.5vw, 52px); font-weight:800; letter-spacing:-.025em; color:#fff; line-height:1.05; display:flex; flex-wrap:wrap; justify-content:center; gap:0 .28em; }
+    .splash-top { width:min(220px,50vw); height:2px; position:relative; }
+    .splash-top i { position:absolute; inset:0; border-radius:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); transform:scaleX(0); animation:line-in .8s .1s cubic-bezier(.6,0,.2,1) forwards; }
+    .splash-top::after { content:''; position:absolute; left:50%; top:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#f3d58a; box-shadow:0 0 18px 4px rgba(243,213,138,.7); opacity:0; animation:dot 1.2s .1s ease forwards; }
+    .splash-title { position:relative; font-size:clamp(30px, 8.5vw, 52px); font-weight:800; letter-spacing:-.025em; color:#fff; line-height:1.05; display:flex; flex-wrap:wrap; justify-content:center; gap:0 .28em; }
     .splash-title .word { display:inline-flex; overflow:hidden; padding-bottom:.08em; }
     .splash-title .ch { display:inline-block; transform:translateY(110%); opacity:0; animation:ch-up .55s cubic-bezier(.2,.9,.25,1) forwards; }
     .splash-title .word:last-child .ch { background:linear-gradient(180deg,#fff3cf,#e8c46a); -webkit-background-clip:text; background-clip:text; color:transparent; }
     .splash-line { width:min(220px, 50vw); height:2px; border-radius:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); transform:scaleX(0); animation:line-in .7s 1.25s cubic-bezier(.6,0,.2,1) forwards; }
-    .splash-sub { color:#b9c8ff; font-size:12px; letter-spacing:.32em; text-transform:uppercase; font-weight:600; opacity:0; animation:fade-up .6s 1.45s ease forwards; }
+    .splash-sub { color:#b9c8ff; font-size:12px; letter-spacing:.32em; text-transform:uppercase; font-weight:600; opacity:0; animation:fade-up .6s 1.5s ease forwards; }
+    @keyframes bg-in { from { opacity:0; } to { opacity:1; } }
+    @keyframes inner-lift { from { transform:translateY(var(--lift,0px)); } to { transform:none; } }
+    @keyframes dot { 0% { opacity:0; transform:scale(.3); } 30% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(2.4); } }
+    @keyframes shine { from { background-position:-120% 0; } to { background-position:220% 0; } }
     @keyframes sweep { to { transform:rotate(360deg); } }
     @keyframes mark-pop { from { opacity:0; transform:scale(.4) rotate(-12deg); } to { opacity:1; transform:none; } }
     @keyframes glow { from { opacity:0; transform:scale(.6); } 50% { opacity:1; } to { opacity:.55; transform:scale(1); } }
@@ -187,14 +191,22 @@
     }
     .rank:hover { background:var(--blue-50); }
     .rank .pos { width:30px; height:30px; border-radius:10px; display:grid; place-items:center; font-size:12px; font-weight:800; color:var(--blue-600); background:var(--blue-100); }
-    .rank:nth-child(1) .pos { background:linear-gradient(135deg,#f6dc95,#d9a93f); color:#5a3d00; }
-    .rank:nth-child(2) .pos { background:linear-gradient(135deg,#e4e9f2,#b7c1d3); color:#33405a; }
-    .rank:nth-child(3) .pos { background:linear-gradient(135deg,#f3d0b3,#c88a5a); color:#4a2a10; }
+    .rank .pos.r1 { background:linear-gradient(135deg,#f6dc95,#d9a93f); color:#5a3d00; }
+    .rank .pos.r2 { background:linear-gradient(135deg,#e4e9f2,#b7c1d3); color:#33405a; }
+    .rank .pos.r3 { background:linear-gradient(135deg,#f3d0b3,#c88a5a); color:#4a2a10; }
     .rank .name { font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .rank .bar { height:6px; border-radius:6px; background:var(--blue-50); margin-top:6px; overflow:hidden; }
     .rank .bar i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--blue-400), var(--blue-600)); }
     .rank .val { text-align:right; font-weight:800; font-size:13.5px; white-space:nowrap; }
     .rank .val small { display:block; font-size:11px; color:var(--muted); font-weight:600; }
+    .list-search { display:flex; align-items:center; gap:8px; height:40px; padding:0 12px; margin:0 0 8px; border-radius:12px; background:var(--blue-50); border:1px solid var(--line); color:var(--muted); }
+    .list-search:focus-within { background:#fff; border-color:var(--blue-500); box-shadow:0 0 0 4px rgba(59,108,255,.14); color:var(--blue-600); }
+    .list-search input { flex:1; min-width:0; border:0; outline:0; background:transparent; font-size:16px; color:var(--ink); }
+    .tx-detail { grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px; margin-top:4px; padding-top:10px; border-top:1px dashed var(--line); }
+    .tx-detail div { min-width:0; }
+    .tx-detail dt { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+    .tx-detail dd { margin:1px 0 0; font-size:12.5px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+    .tx-detail .full { grid-column:1 / -1; }
     .empty { color:var(--muted); padding:18px; text-align:center; font-size:13px; }
 
     .install { text-align:center; margin:24px 0 8px; }
@@ -339,10 +351,9 @@
 </head>
 <body>
 <div id="splash" aria-hidden="true">
+  <div class="splash-bg"></div>
   <div class="splash-inner">
-    <div class="splash-mark">
-      <svg viewBox="0 0 32 32"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7dff"/><stop offset="1" stop-color="#1b3fc2"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#sg)"/><rect x=".5" y=".5" width="31" height="31" rx="8.5" fill="none" stroke="rgba(255,255,255,.35)"/><g class="sm-art" fill="#fff"><path d="M16 5.2c-2.4 1.9-3.6 3.6-3.6 5.4h7.2c0-1.8-1.2-3.5-3.6-5.4z" fill="#f3d58a"/><rect x="11.2" y="11" width="9.6" height="9" rx=".6"/><rect x="6.2" y="14.6" width="4" height="5.4" rx=".6"/><rect x="21.8" y="14.6" width="4" height="5.4" rx=".6"/><rect x="5" y="21" width="22" height="2.6" rx="1.1"/><path d="M14.2 20v-3.2a1.8 1.8 0 0 1 3.6 0V20z" fill="#2554e8"/></g></svg>
-    </div>
+    <div class="splash-top"><i></i></div>
     <div class="splash-title" id="splash-title"></div>
     <div class="splash-line"></div>
     <div class="splash-sub">Construction Ledger</div>
@@ -382,10 +393,12 @@
       </section>
       <section class="card">
         <div class="card-head"><h2><i>◈</i>Categories</h2><span class="chip" id="cat-count"></span></div>
+        <label class="list-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cat-search" type="search" placeholder="Search categories" autocomplete="off" aria-label="Search categories"></label>
         <div class="rank-list scroll" id="bars"></div>
       </section>
       <section class="card">
         <div class="card-head"><h2><i>☺</i>People &amp; Suppliers</h2><span class="chip" id="people-count"></span></div>
+        <label class="list-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ppl-search" type="search" placeholder="Search people &amp; suppliers" autocomplete="off" aria-label="Search people and suppliers"></label>
         <div class="rank-list scroll" id="people"></div>
       </section>
     </div>
@@ -481,7 +494,7 @@
   let i = 0;
   title.split(' ').forEach(word => {
     const w = document.createElement('span'); w.className = 'word';
-    [...word].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.style.animationDelay = (0.45 + i++ * 0.045) + 's'; w.append(s); });
+    [...word].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.style.animationDelay = (0.45 + i++ * 0.05) + 's'; w.append(s); });
     root.append(w);
   });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -489,7 +502,7 @@
     const el = document.getElementById('splash');
     el.classList.add('out');
     setTimeout(() => el.remove(), 650);
-  }, reduce ? 300 : 2300);
+  }, reduce ? 300 : 2700);
 })();
 
 /* ================= Helpers ================= */
@@ -763,13 +776,22 @@ function monthBars(container, rows, active, onPick) {
     container.scrollLeft = act ? act.offsetLeft - container.clientWidth / 2 + act.offsetWidth / 2 : container.scrollWidth;
   });
 }
+const listState = {};
 function rankList(id, pairs, type) {
+  listState[id] = { pairs, type };
+  drawRank(id);
+}
+function drawRank(id) {
+  const { pairs, type } = listState[id];
   const root = $(id); root.replaceChildren();
+  const q = ($(id === 'bars' ? 'cat-search' : 'ppl-search').value || '').trim().toLowerCase();
   const total = pairs.reduce((s,[,v]) => s + v, 0), max = Math.max(0, ...pairs.map(([,v]) => v));
   if (!pairs.length) { root.append(el('p','empty','No transactions')); return; }
-  pairs.forEach(([k, v], i) => {
+  const shown = pairs.map((p, i) => [p, i]).filter(([[k]]) => !q || k.toLowerCase().includes(q));
+  if (!shown.length) { root.append(el('p','empty','No match for your search.')); return; }
+  shown.forEach(([[k, v], i]) => {
     const b = el('button','rank'); b.type = 'button';
-    const pos = el('span','pos', String(i + 1));
+    const pos = el('span','pos' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1));
     const mid = el('span'); mid.style.minWidth = '0';
     const bar = el('div','bar'); const fill = el('i'); fill.style.width = (max ? v / max * 100 : 0) + '%'; bar.append(fill);
     mid.append(el('div','name',k), bar);
@@ -779,6 +801,8 @@ function rankList(id, pairs, type) {
     root.append(b);
   });
 }
+$('cat-search').addEventListener('input', () => drawRank('bars'));
+$('ppl-search').addEventListener('input', () => drawRank('people'));
 function render() {
   const rows = view;
   $('total').innerHTML = moneyHTML(sum(rows));
@@ -838,6 +862,9 @@ function renderPanel() {
   $('p-add').disabled = !canWrite;
   monthBars($('p-months'), all, panel.month, m => { panel.month = panel.month === m ? '' : m; panel.limit = 60; renderPanel(); });
 
+  const chrono = all.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.row || 0) - (b.row || 0));
+  let acc = 0; const info = new Map(); chrono.forEach((r, i) => { acc += r.amount; info.set(r, { n: i + 1, run: acc }); });
+  const ctx = { info, count: all.length, total: sum(all) };
   const list = $('p-list'); list.replaceChildren();
   if (!rows.length) { list.append(el('p','empty', terms.length ? 'No match for your search.' : 'No transactions yet.')); return; }
   let lastMonth = '';
@@ -849,7 +876,7 @@ function renderPanel() {
       h.append(el('span', null, monthLong.format(parseDate(m + '-01'))), el('span','num', money(sum(rows.filter(x => x.date.startsWith(m + '-'))))));
       list.append(h);
     }
-    list.append(txCard(r));
+    list.append(txCard(r, ctx));
   });
   if (rows.length > panel.limit) {
     const more = el('button','btn-ghost more','Show more (' + nf.format(rows.length - panel.limit) + ')'); more.type = 'button';
@@ -857,7 +884,7 @@ function renderPanel() {
     list.append(more);
   }
 }
-function txCard(r) {
+function txCard(r, ctx) {
   const d = parseDate(r.date);
   const card = el('div','tx' + (r.pending ? ' pending' : ''));
   const date = el('div','tx-date'); date.append(el('b', null, String(d.getUTCDate())), el('span', null, monShort.format(d)));
@@ -878,6 +905,27 @@ function txCard(r) {
   acts.append(edit, del);
   right.append(el('div','tx-amt num', money(r.amount)), acts);
   card.append(date, main, right);
+  const meta = ctx && ctx.info.get(r), age = Math.round((parseDate(todayDhaka()) - d) / 864e5);
+  const items = [
+    ['Date', new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)],
+    ['When', age === 0 ? 'Today' : age === 1 ? 'Yesterday' : age > 0 ? age + ' days ago' : 'In ' + (-age) + ' days'],
+    ['Paid to', r.person || 'Unassigned'],
+    ['Type', r.payeeKind ? r.payeeKind.charAt(0).toUpperCase() + r.payeeKind.slice(1) : '—'],
+    ['Category', r.category || '—'],
+    ['Amount', 'BDT ' + nf.format(r.amount)]
+  ];
+  if (meta) {
+    items.push(['Entry', '#' + meta.n + ' of ' + nf.format(ctx.count)]);
+    items.push(['Share of total', ctx.total ? (r.amount / ctx.total * 100).toFixed(1) + '%' : '—']);
+    items.push(['Running total', 'BDT ' + nf.format(meta.run)]);
+  }
+  items.push(['Sheet row', r.pending ? 'Syncing' : r.row ? String(r.row) : '—']);
+  items.push(['Added by', r.editor || '—']);
+  if (r.description) items.push(['Description', r.description, true]);
+  if (r.remarks) items.push(['Remarks', r.remarks, true]);
+  const dl = el('dl','tx-detail');
+  items.forEach(([k, v, full]) => { const w = el('div', full ? 'full' : ''); w.append(el('dt', null, k), el('dd', null, v)); dl.append(w); });
+  card.append(dl);
   return card;
 }
 $('p-search').addEventListener('input', () => { panel.limit = 60; renderPanel(); $('p-list').scrollTop = 0; });
