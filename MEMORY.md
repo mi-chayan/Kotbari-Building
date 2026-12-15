@@ -85,3 +85,6 @@ Expenses by month appears first and is the only interactive chart. Selecting a m
 ## 15 Dec 2026 Smooth header (v22)
 - Scroll-linked shrink was still janky on the phone: it changed padding, font-size and max-height every frame, which forced layout (audit at 4x CPU throttle: 56 layouts and 241 ms of layout per short scroll).
 - Replaced with a collapsing header. The big card scrolls natively and changes only transform scale and opacity. A fixed slim bar (total plus 3 tiles) fades in by opacity and translate. Audit after: 0 layouts and 0 ms of layout during scroll. sw.js cache v22.
+
+## 15 Dec 2026 Bug fix (v23)
+- v22 slim bar used class "mini", same as the detail month graph (months mini). The rule hiding the slim bar on inner pages hid the month graph. Renamed slim bar class to hbar. Graph restored. sw.js cache v23.

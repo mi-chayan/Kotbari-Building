@@ -372,14 +372,14 @@
     .navtile span { width:100%; }
     /* Collapsing header: the big card scrolls natively, a slim bar fades in. Only transform and opacity change per frame (GPU, no layout). */
     .dock { transform-origin:50% 0; will-change:transform, opacity; padding-bottom:8px; }
-    .mini { position:fixed; z-index:18; left:0; right:0; top:var(--topH,64px); pointer-events:none; opacity:0; transform:translate3d(0,-10px,0); will-change:transform, opacity; }
-    .mini.on { pointer-events:auto; }
+    .hbar { position:fixed; z-index:18; left:0; right:0; top:var(--topH,64px); pointer-events:none; opacity:0; transform:translate3d(0,-10px,0); will-change:transform, opacity; }
+    .hbar.on { pointer-events:auto; }
     .mini-in { max-width:1240px; margin:0 auto; padding:6px clamp(14px,3vw,28px) 9px; background:var(--wash); box-shadow:0 12px 20px -12px rgba(11,26,74,.4); }
     .mini-total { display:flex; align-items:baseline; gap:8px; padding:9px 16px; border-radius:16px; color:#fff; font-weight:800; font-size:24px; letter-spacing:-.03em; background:radial-gradient(120% 140% at 100% 0%, #3b6cff 0%, #1d3fa8 38%, #0b1a4a 100%); box-shadow:0 8px 18px rgba(11,26,74,.22); }
     .mini-total .cur { font-size:11px; color:#c9d6ff; font-weight:700; letter-spacing:0; }
     .mini-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
     .mini-tiles button { height:34px; border-radius:12px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); font-weight:800; font-size:12.5px; color:var(--ink); }
-    body.sub .mini { display:none; }
+    body.sub .hbar { display:none; }
     .stack { display:grid; gap:14px; margin-top:6px; }
     .grid2 { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
     @media (min-width:760px) { .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -431,7 +431,7 @@
   </div>
 </div>
 
-<div class="mini" id="mini" aria-hidden="true"><div class="mini-in"><div class="mini-total num" id="mini-total"></div><div class="mini-tiles"><button type="button" id="mini-all" tabindex="-1">Transactions</button><button type="button" id="mini-cats" tabindex="-1">Categories</button><button type="button" id="mini-people" tabindex="-1">People</button></div></div></div>
+<div class="hbar" id="mini" aria-hidden="true"><div class="mini-in"><div class="mini-total num" id="mini-total"></div><div class="mini-tiles"><button type="button" id="mini-all" tabindex="-1">Transactions</button><button type="button" id="mini-cats" tabindex="-1">Categories</button><button type="button" id="mini-people" tabindex="-1">People</button></div></div></div>
 <header class="top" id="top">
   <div class="top-inner">
     <div class="brand">
