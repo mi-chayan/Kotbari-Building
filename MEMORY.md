@@ -71,3 +71,5 @@ Expenses by month appears first and is the only interactive chart. Selecting a m
 - index.html is now an invisible instant redirect (removed the extra first page flash). Upload index.html too.
 - Splash rebuilt as one flow: flat #0b1a4a like the Android launch splash, icon holds centered, glides up, name rises letter by letter, then the app fades in (about 3 s).
 - Splash v3: no icon (Android already shows it). Gold line draws with a glow dot, "Muzayyana Palace" rises letter by letter, second line, Construction Ledger, fade to app (about 2.7 s).
+- Round 3: green sync dot hidden when synced; home page background soft blue; person cards back to simple (description, category, remarks); panel header compact with icon search, no average, month chips instead of big chart, stable header on month click; sw cache v12.
+- Home scroll fix: removed the scroll box inside Categories and People lists. Lists show top 10 with a Show all button, search shows every match. sw cache v13.

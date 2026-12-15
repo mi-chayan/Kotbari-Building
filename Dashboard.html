@@ -24,7 +24,7 @@
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     html, body { margin:0; }
-    body { background:var(--wash); color:var(--ink); font:15px/1.5 var(--font); -webkit-font-smoothing:antialiased; }
+    body { background:linear-gradient(180deg,#d3e1ff 0,#e3ebff 380px,#e3ebff 100%) fixed; color:var(--ink); font:15px/1.5 var(--font); -webkit-font-smoothing:antialiased; }
     body:has(dialog[open]) { overflow:hidden; }
     h1, h2, h3, p { margin:0; }
     button, input, textarea, select { font:inherit; color:inherit; }
@@ -77,7 +77,7 @@
     /* ---------- Header ---------- */
     .top {
       position:sticky; top:0; z-index:20; padding:calc(10px + env(safe-area-inset-top)) clamp(14px,3vw,28px) 10px;
-      background:rgba(244,247,253,.82); backdrop-filter:saturate(160%) blur(14px); -webkit-backdrop-filter:saturate(160%) blur(14px);
+      background:rgba(218,230,255,.85); backdrop-filter:saturate(160%) blur(14px); -webkit-backdrop-filter:saturate(160%) blur(14px);
       border-bottom:1px solid rgba(15,27,61,.06);
     }
     .top-inner { max-width:1240px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -100,7 +100,7 @@
     .sync::before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }
     .sync[data-state="saving"] { color:var(--blue-600); background:var(--blue-50); border-color:#cfdbff; }
     .sync[data-state="saving"]::before { animation:pulse 1s ease-in-out infinite; }
-    .sync[data-state="ok"] { color:var(--ok); }
+    .sync[data-state="ok"] { display:none; }
     .sync[data-state="warn"] { color:#b26b00; background:#fff7e6; border-color:#f4dca8; }
     @keyframes pulse { 50% { transform:scale(.5); opacity:.4; } }
     .icon-btn {
@@ -230,35 +230,37 @@
     }
 
     /* Individual panel */
-    .p-hero {
-      position:relative; color:#fff; padding:18px 18px 16px;
-      background:radial-gradient(120% 160% at 100% 0%, #3b6cff 0%, #1d3fa8 42%, #0b1a4a 100%);
-      flex-shrink:0;
-    }
-    .p-top { display:flex; align-items:center; gap:12px; }
-    .avatar { width:50px; height:50px; border-radius:16px; flex-shrink:0; display:grid; place-items:center; font-weight:800; font-size:18px; color:var(--navy-800); background:linear-gradient(135deg,#fff3cf,#e8c46a); box-shadow:0 8px 18px rgba(0,0,0,.25); }
+    .p-hero { position:relative; color:#fff; padding:12px 14px 12px; background:radial-gradient(120% 160% at 100% 0%, #3b6cff 0%, #1d3fa8 42%, #0b1a4a 100%); flex-shrink:0; }
+    .p-top { display:flex; align-items:center; gap:10px; }
+    .avatar { width:40px; height:40px; border-radius:13px; flex-shrink:0; display:grid; place-items:center; font-weight:800; font-size:15px; color:var(--navy-800); background:linear-gradient(135deg,#fff3cf,#e8c46a); box-shadow:0 8px 18px rgba(0,0,0,.25); }
     .avatar.cat { background:linear-gradient(135deg,#dfe8ff,#9fb8ff); }
     .avatar.all { background:linear-gradient(135deg,#ffffff,#cfdbff); }
     .p-id { min-width:0; flex:1; }
-    .p-kind { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#b9c8ff; font-weight:700; }
-    .p-id h2 { font-size:clamp(18px,4.8vw,22px); font-weight:800; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .p-close { width:40px; height:40px; border-radius:12px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); color:#fff; display:grid; place-items:center; flex-shrink:0; }
-    .p-close:hover { background:rgba(255,255,255,.2); }
-    .p-total-row { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:16px; flex-wrap:wrap; }
-    .p-total-label { font-size:12px; color:#b9c8ff; font-weight:600; }
-    .p-total { font-size:clamp(28px,7vw,38px); font-weight:800; letter-spacing:-.03em; line-height:1.05; }
+    .p-kind { font-size:11.5px; color:#b9c8ff; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+    .p-id h2 { font-size:clamp(16px,4.4vw,19px); font-weight:800; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .p-ic { width:38px; height:38px; border-radius:12px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); color:#fff; display:grid; place-items:center; flex-shrink:0; padding:0; }
+    .p-ic[aria-expanded="true"] { background:#fff; color:var(--blue-600); }
+    .p-ic:hover { background:rgba(255,255,255,.2); }
+    .p-total-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:nowrap; }
+    .p-tot { min-width:0; flex:1; }
+    .p-total-label { font-size:11.5px; color:#b9c8ff; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .p-total { font-size:clamp(24px,6.5vw,30px); font-weight:800; letter-spacing:-.03em; line-height:1.1; white-space:nowrap; }
     .p-total .cur { font-size:.45em; color:#c9d6ff; margin-right:5px; vertical-align:.3em; }
     .p-of { font-size:12px; color:#c9d6ff; margin-top:3px; }
-    .p-add { height:42px; padding:0 15px; border-radius:13px; border:0; font-weight:800; color:var(--navy-800); background:#fff; display:inline-flex; align-items:center; gap:6px; box-shadow:0 8px 18px rgba(0,0,0,.2); }
+    .p-add { height:38px; padding:0 14px; border-radius:12px; border:0; font-weight:800; font-size:13.5px; color:var(--navy-800); background:#fff; display:inline-flex; align-items:center; gap:5px; box-shadow:0 6px 14px rgba(0,0,0,.2); flex-shrink:0; white-space:nowrap; }
     .p-add:hover:not(:disabled) { background:#eef3ff; }
     .p-add .plus { font-size:20px; line-height:1; margin-top:-2px; color:var(--blue-600); }
-    .p-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px; }
-    .p-stats div { background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.13); border-radius:13px; padding:8px 10px; min-width:0; }
-    .p-stats span { display:block; font-size:10.5px; color:#b9c8ff; font-weight:600; }
-    .p-stats strong { display:block; font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .p-tools { padding:12px 14px 4px; flex-shrink:0; }
+    .p-tools { padding:10px 14px 0; flex-shrink:0; }
+    .p-tools[hidden] { display:none; }
+    .p-chips { display:flex; gap:6px; overflow-x:auto; padding:10px 14px 4px; flex-shrink:0; scrollbar-width:none; }
+    .p-chips::-webkit-scrollbar { display:none; }
+    .chip-m { flex-shrink:0; border:1px solid var(--line); background:#fff; border-radius:12px; padding:5px 11px; display:grid; text-align:center; line-height:1.2; color:var(--muted); }
+    .chip-m b { font-size:12px; color:var(--ink); font-weight:700; }
+    .chip-m span { font-size:10.5px; font-weight:600; }
+    .chip-m[aria-pressed="true"] { background:var(--blue-600); border-color:var(--blue-600); color:#cfdbff; }
+    .chip-m[aria-pressed="true"] b { color:#fff; }
     .search {
-      display:flex; align-items:center; gap:9px; height:46px; padding:0 14px; border-radius:14px; background:#fff;
+      display:flex; align-items:center; gap:9px; height:42px; padding:0 14px; border-radius:14px; background:#fff;
       border:1px solid var(--line); color:var(--muted); box-shadow:var(--shadow); transition:border-color .15s, box-shadow .15s;
     }
     .search:focus-within { border-color:var(--blue-500); box-shadow:0 0 0 4px rgba(59,108,255,.14); color:var(--blue-600); }
@@ -394,12 +396,12 @@
       <section class="card">
         <div class="card-head"><h2><i>◈</i>Categories</h2><span class="chip" id="cat-count"></span></div>
         <label class="list-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cat-search" type="search" placeholder="Search categories" autocomplete="off" aria-label="Search categories"></label>
-        <div class="rank-list scroll" id="bars"></div>
+        <div class="rank-list" id="bars"></div>
       </section>
       <section class="card">
         <div class="card-head"><h2><i>☺</i>People &amp; Suppliers</h2><span class="chip" id="people-count"></span></div>
         <label class="list-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ppl-search" type="search" placeholder="Search people &amp; suppliers" autocomplete="off" aria-label="Search people and suppliers"></label>
-        <div class="rank-list scroll" id="people"></div>
+        <div class="rank-list" id="people"></div>
       </section>
     </div>
   </div>
@@ -415,27 +417,23 @@
     <div class="p-hero">
       <div class="p-top">
         <div class="avatar" id="p-avatar"></div>
-        <div class="p-id"><div class="p-kind" id="p-kind"></div><h2 id="p-name"></h2></div>
-        <button class="p-close" type="button" id="p-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="p-id"><h2 id="p-name"></h2><div class="p-kind" id="p-kind"></div></div>
+        <button class="p-ic" type="button" id="p-find" aria-label="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        <button class="p-ic" type="button" id="p-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="p-total-row">
-        <div><div class="p-total-label" id="p-total-label">Total paid</div><div class="p-total num" id="p-total"></div><div class="p-of num" id="p-of" hidden></div></div>
+        <div class="p-tot"><div class="p-total-label" id="p-total-label">Total paid</div><div class="p-total num" id="p-total"></div></div>
         <button class="p-add" type="button" id="p-add"><span class="plus">+</span>Add entry</button>
       </div>
-      <div class="p-stats">
-        <div><span>Entries</span><strong class="num" id="p-count"></strong></div>
-        <div><span>Average</span><strong class="num" id="p-avg"></strong></div>
-        <div><span>Last payment</span><strong id="p-last"></strong></div>
-      </div>
     </div>
-    <div class="p-tools">
+    <div class="p-tools" id="p-tools" hidden>
       <label class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input id="p-search" type="search" placeholder="Search description, amount, date…" autocomplete="off" aria-label="Search transactions">
         <span class="count" id="p-match"></span>
       </label>
-      <div class="p-months mini"><div class="months" id="p-months"></div></div>
     </div>
+    <div class="p-chips" id="p-months"></div>
     <div class="p-list" id="p-list"></div>
   </div>
 </dialog>
@@ -778,7 +776,7 @@ function monthBars(container, rows, active, onPick) {
 }
 const listState = {};
 function rankList(id, pairs, type) {
-  listState[id] = { pairs, type };
+  listState[id] = { pairs, type, limit: (listState[id] || {}).limit };
   drawRank(id);
 }
 function drawRank(id) {
@@ -789,7 +787,8 @@ function drawRank(id) {
   if (!pairs.length) { root.append(el('p','empty','No transactions')); return; }
   const shown = pairs.map((p, i) => [p, i]).filter(([[k]]) => !q || k.toLowerCase().includes(q));
   if (!shown.length) { root.append(el('p','empty','No match for your search.')); return; }
-  shown.forEach(([[k, v], i]) => {
+  const st = listState[id], lim = q ? shown.length : (st.limit || 10);
+  shown.slice(0, lim).forEach(([[k, v], i]) => {
     const b = el('button','rank'); b.type = 'button';
     const pos = el('span','pos' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1));
     const mid = el('span'); mid.style.minWidth = '0';
@@ -800,6 +799,11 @@ function drawRank(id) {
     b.onclick = () => openPanel({ type, value: k });
     root.append(b);
   });
+  if (shown.length > lim) {
+    const more = el('button','btn-ghost more','Show all ' + nf.format(shown.length)); more.type = 'button';
+    more.onclick = () => { st.limit = shown.length; drawRank(id); };
+    root.append(more);
+  }
 }
 $('cat-search').addEventListener('input', () => drawRank('bars'));
 $('ppl-search').addEventListener('input', () => drawRank('people'));
@@ -837,13 +841,27 @@ function openPanel(filter) {
   const f = filter;
   $('p-avatar').className = 'avatar' + (!f ? ' all' : f.type === 'category' ? ' cat' : '');
   $('p-avatar').textContent = !f ? '∑' : initials(f.value);
-  $('p-kind').textContent = !f ? 'Ledger' : f.type === 'category' ? 'Category' : 'Person / Supplier';
   $('p-name').textContent = f ? f.value : 'All Transactions';
-  $('p-total-label').textContent = !f ? 'Total expenses' : f.type === 'category' ? 'Total spent' : 'Total paid';
+  $('p-total-label').dataset.base = !f ? 'Total expenses' : f.type === 'category' ? 'Total spent' : 'Total paid';
+  $('p-tools').hidden = true; $('p-find').setAttribute('aria-expanded','false');
   $('p-add').innerHTML = '<span class="plus">+</span>' + (f ? 'Add for this' : 'Add entry');
   renderPanel();
   $('panel').showModal();
   $('p-list').scrollTop = 0;
+}
+function monthChips(container, rows, active, onPick) {
+  const months = group(rows, r => r.date.slice(0,7)).sort(([a],[b]) => a.localeCompare(b));
+  container.replaceChildren();
+  months.forEach(([m, v]) => {
+    const d = parseDate(m + '-01');
+    const b = el('button','chip-m'); b.type = 'button'; b.setAttribute('aria-pressed', String(m === active));
+    b.title = monthLong.format(d) + ': ' + money(v);
+    b.innerHTML = '<b>' + monShort.format(d) + ' ' + String(d.getUTCFullYear()).slice(2) + '</b><span>' + compact(v) + '</span>';
+    b.onclick = () => onPick(m);
+    container.append(b);
+  });
+  const act = container.querySelector('[aria-pressed="true"]');
+  requestAnimationFrame(() => { container.scrollLeft = act ? act.offsetLeft - container.clientWidth / 2 + act.offsetWidth / 2 : container.scrollWidth; });
 }
 function renderPanel() {
   const all = view.filter(inFilter);
@@ -853,18 +871,14 @@ function renderPanel() {
   const narrowed = rows.length !== all.length;
   const t = sum(rows);
   $('p-total').innerHTML = moneyHTML(t);
-  $('p-of').hidden = !narrowed;
-  $('p-of').textContent = narrowed ? 'Filtered · of ' + money(sum(all)) + (panel.month ? ' · ' + monthLong.format(parseDate(panel.month + '-01')) : '') : '';
-  $('p-count').textContent = nf.format(rows.length);
-  $('p-avg').textContent = rows.length ? 'BDT ' + compact(t / rows.length) : '—';
-  $('p-last').textContent = rows[0] ? shortDate.format(parseDate(rows[0].date)) : '—';
+  const base = $('p-total-label').dataset.base;
+  $('p-total-label').textContent = narrowed ? (panel.month ? monthLong.format(parseDate(panel.month + '-01')) : 'Filtered') + ' · of ' + nf.format(sum(all)) : base;
+  const lastRow = all[0];
+  $('p-kind').textContent = (!panel.filter ? 'Ledger' : panel.filter.type === 'category' ? 'Category' : 'Supplier') + ' · ' + nf.format(all.length) + ' entries' + (lastRow ? ' · last ' + shortDate.format(parseDate(lastRow.date)) : '');
   $('p-match').textContent = terms.length ? nf.format(rows.length) + ' found' : '';
   $('p-add').disabled = !canWrite;
-  monthBars($('p-months'), all, panel.month, m => { panel.month = panel.month === m ? '' : m; panel.limit = 60; renderPanel(); });
+  monthChips($('p-months'), all, panel.month, m => { panel.month = panel.month === m ? '' : m; panel.limit = 60; renderPanel(); });
 
-  const chrono = all.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.row || 0) - (b.row || 0));
-  let acc = 0; const info = new Map(); chrono.forEach((r, i) => { acc += r.amount; info.set(r, { n: i + 1, run: acc }); });
-  const ctx = { info, count: all.length, total: sum(all) };
   const list = $('p-list'); list.replaceChildren();
   if (!rows.length) { list.append(el('p','empty', terms.length ? 'No match for your search.' : 'No transactions yet.')); return; }
   let lastMonth = '';
@@ -876,7 +890,7 @@ function renderPanel() {
       h.append(el('span', null, monthLong.format(parseDate(m + '-01'))), el('span','num', money(sum(rows.filter(x => x.date.startsWith(m + '-'))))));
       list.append(h);
     }
-    list.append(txCard(r, ctx));
+    list.append(txCard(r));
   });
   if (rows.length > panel.limit) {
     const more = el('button','btn-ghost more','Show more (' + nf.format(rows.length - panel.limit) + ')'); more.type = 'button';
@@ -884,7 +898,7 @@ function renderPanel() {
     list.append(more);
   }
 }
-function txCard(r, ctx) {
+function txCard(r) {
   const d = parseDate(r.date);
   const card = el('div','tx' + (r.pending ? ' pending' : ''));
   const date = el('div','tx-date'); date.append(el('b', null, String(d.getUTCDate())), el('span', null, monShort.format(d)));
@@ -905,31 +919,15 @@ function txCard(r, ctx) {
   acts.append(edit, del);
   right.append(el('div','tx-amt num', money(r.amount)), acts);
   card.append(date, main, right);
-  const meta = ctx && ctx.info.get(r), age = Math.round((parseDate(todayDhaka()) - d) / 864e5);
-  const items = [
-    ['Date', new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)],
-    ['When', age === 0 ? 'Today' : age === 1 ? 'Yesterday' : age > 0 ? age + ' days ago' : 'In ' + (-age) + ' days'],
-    ['Paid to', r.person || 'Unassigned'],
-    ['Type', r.payeeKind ? r.payeeKind.charAt(0).toUpperCase() + r.payeeKind.slice(1) : '—'],
-    ['Category', r.category || '—'],
-    ['Amount', 'BDT ' + nf.format(r.amount)]
-  ];
-  if (meta) {
-    items.push(['Entry', '#' + meta.n + ' of ' + nf.format(ctx.count)]);
-    items.push(['Share of total', ctx.total ? (r.amount / ctx.total * 100).toFixed(1) + '%' : '—']);
-    items.push(['Running total', 'BDT ' + nf.format(meta.run)]);
-  }
-  items.push(['Sheet row', r.pending ? 'Syncing' : r.row ? String(r.row) : '—']);
-  items.push(['Added by', r.editor || '—']);
-  if (r.description) items.push(['Description', r.description, true]);
-  if (r.remarks) items.push(['Remarks', r.remarks, true]);
-  const dl = el('dl','tx-detail');
-  items.forEach(([k, v, full]) => { const w = el('div', full ? 'full' : ''); w.append(el('dt', null, k), el('dd', null, v)); dl.append(w); });
-  card.append(dl);
   return card;
 }
 $('p-search').addEventListener('input', () => { panel.limit = 60; renderPanel(); $('p-list').scrollTop = 0; });
 $('p-close').onclick = () => $('panel').close();
+$('p-find').onclick = () => {
+  const open = $('p-tools').hidden;
+  $('p-tools').hidden = !open; $('p-find').setAttribute('aria-expanded', String(open));
+  if (open) $('p-search').focus(); else if ($('p-search').value) { $('p-search').value = ''; panel.limit = 60; renderPanel(); }
+};
 $('panel').addEventListener('click', e => { if (e.target === $('panel')) $('panel').close(); });
 $('p-add').onclick = () => openEntry({ preset: panel.filter });
 $('open-all').onclick = () => openPanel(null);
