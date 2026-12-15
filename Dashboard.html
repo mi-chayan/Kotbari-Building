@@ -370,19 +370,16 @@
     .navtile small { font-size:11.5px; color:var(--muted); font-weight:600; }
     .navtile em { display:none; }
     .navtile span { width:100%; }
-    /* Sticky dock: layout height is fixed, only the inner visual shrinks with scroll (--p 0..1), so no feedback loop */
-    .dock { position:sticky; top:var(--topH,64px); z-index:15; margin:0 calc(-1 * clamp(14px,3vw,28px)); pointer-events:none; --p:0; }
-    .dock-in { position:absolute; left:0; right:0; top:0; pointer-events:auto; background:var(--wash); padding:6px clamp(14px,3vw,28px) calc(10px - 2px*var(--p)); box-shadow:0 14px 22px -12px rgba(11,26,74,calc(.4*var(--p))); will-change:contents; }
-    .dock .hero { padding:calc(clamp(18px,3.5vw,28px) - 10px*var(--p)) calc(clamp(18px,3.5vw,28px) - 6px*var(--p)); border-radius:calc(24px - 6px*var(--p)); box-shadow:0 calc(20px - 12px*var(--p)) calc(40px - 22px*var(--p)) rgba(11,26,74,.28); }
-    .dock .hero::after { opacity:calc(1 - var(--p)); }
-    .dock .hero-total { font-size:calc(clamp(32px,8vw,56px) * (1 - .32*var(--p))); margin-top:calc(8px*(1 - var(--p))); }
-    .dock .hero-label { max-height:calc(24px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
-    .dock .hero-stats { margin-top:calc(20px*(1 - var(--p))); max-height:calc(90px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
-    .dock .navtiles { margin-top:calc(14px - 6px*var(--p)); }
-    .dock .navtile { padding:calc(12px - 5px*var(--p)) 11px; gap:calc(8px*(1 - var(--p))); border-radius:calc(18px - 4px*var(--p)); }
-    .dock .navtile i { height:calc(38px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
-    .dock .navtile span { text-align:left; }
-    .dock .navtile small { max-height:calc(18px*(1 - var(--p))); opacity:calc(1 - 1.8*var(--p)); overflow:hidden; }
+    /* Collapsing header: the big card scrolls natively, a slim bar fades in. Only transform and opacity change per frame (GPU, no layout). */
+    .dock { transform-origin:50% 0; will-change:transform, opacity; padding-bottom:8px; }
+    .mini { position:fixed; z-index:18; left:0; right:0; top:var(--topH,64px); pointer-events:none; opacity:0; transform:translate3d(0,-10px,0); will-change:transform, opacity; }
+    .mini.on { pointer-events:auto; }
+    .mini-in { max-width:1240px; margin:0 auto; padding:6px clamp(14px,3vw,28px) 9px; background:var(--wash); box-shadow:0 12px 20px -12px rgba(11,26,74,.4); }
+    .mini-total { display:flex; align-items:baseline; gap:8px; padding:9px 16px; border-radius:16px; color:#fff; font-weight:800; font-size:24px; letter-spacing:-.03em; background:radial-gradient(120% 140% at 100% 0%, #3b6cff 0%, #1d3fa8 38%, #0b1a4a 100%); box-shadow:0 8px 18px rgba(11,26,74,.22); }
+    .mini-total .cur { font-size:11px; color:#c9d6ff; font-weight:700; letter-spacing:0; }
+    .mini-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
+    .mini-tiles button { height:34px; border-radius:12px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); font-weight:800; font-size:12.5px; color:var(--ink); }
+    body.sub .mini { display:none; }
     .stack { display:grid; gap:14px; margin-top:6px; }
     .grid2 { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
     @media (min-width:760px) { .grid2 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -434,6 +431,7 @@
   </div>
 </div>
 
+<div class="mini" id="mini" aria-hidden="true"><div class="mini-in"><div class="mini-total num" id="mini-total"></div><div class="mini-tiles"><button type="button" id="mini-all" tabindex="-1">Transactions</button><button type="button" id="mini-cats" tabindex="-1">Categories</button><button type="button" id="mini-people" tabindex="-1">People</button></div></div></div>
 <header class="top" id="top">
   <div class="top-inner">
     <div class="brand">
@@ -451,7 +449,7 @@
 <main id="v-home" class="view">
   <div class="notice" id="notice" hidden><span id="notice-text"></span><button class="btn-ghost" id="connect" type="button" hidden>Connect Google</button></div>
   <div id="report" hidden>
-    <div class="dock" id="dock"><div class="dock-in" id="dock-in">
+    <div class="dock" id="dock">
     <section class="hero">
       <div class="hero-label" id="hero-label">Total Expenses</div>
       <div class="hero-total num" id="total"></div>
@@ -465,7 +463,7 @@
       <button class="navtile" id="go-cats" type="button"><i>◈</i><span><b>Categories</b><small id="cat-count"></small></span></button>
       <button class="navtile" id="go-people" type="button"><i>☺</i><span><b>People</b><small id="people-count"></small></span></button>
     </div>
-    </div></div>
+    </div>
     <div class="stack">
       <section class="card">
         <div class="card-head"><h2><i>▥</i>Monthly Expenses</h2><span class="chip" id="month-chip" hidden><span id="month-chip-text"></span><button type="button" id="month-clear" aria-label="Clear month">✕</button></span></div>
@@ -933,7 +931,7 @@ $('go-people').onclick = $('more-people').onclick = () => go('/people');
 function render() {
   setTimeout(() => window.dockSync && window.dockSync(), 0);
   const rows = view;
-  $('total').innerHTML = moneyHTML(sum(rows));
+  $('total').innerHTML = $('mini-total').innerHTML = moneyHTML(sum(rows));
   $('count').textContent = nf.format(rows.length) + ' entries';
   const cur = todayDhaka().slice(0,7);
   const m = selectedMonth || cur;
@@ -1259,31 +1257,28 @@ $('install-app').onclick = async () => {
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && haveData && !queue.length) refresh({ quiet: true }); });
 
-/* ================= Sticky dock shrink (scroll-linked, layout height fixed) ================= */
-let dockMeasure = () => {};
+/* ================= Collapsing header (compositor only) ================= */
 (function dock() {
-  const d = $('dock'), inner = $('dock-in'), top = $('top');
-  let RANGE = 200; let ticking = false, last = -1;
+  const d = $('dock'), mini = $('mini'), top = $('top');
+  let end = 200, miniH = 90, ticking = false, lastQ = -1, lastM = -1;
+  const measure = () => {
+    document.documentElement.style.setProperty('--topH', top.offsetHeight + 'px');
+    if (!$('report').hidden && cur_view === 'home') { end = Math.max(60, d.offsetTop + d.offsetHeight - top.offsetHeight - mini.offsetHeight); miniH = mini.offsetHeight; }
+  };
   const apply = () => {
     ticking = false;
-    const p = cur_view === 'home' ? Math.min(1, Math.max(0, scrollY / RANGE)) : 0;
-    if (Math.abs(p - last) < .004) return; last = p;
-    d.style.setProperty('--p', p.toFixed(3));
-  };
-  dockMeasure = () => {
-    if ($('report').hidden || cur_view !== 'home') return;
-    document.documentElement.style.setProperty('--topH', top.offsetHeight + 'px');
-    const keep = d.style.getPropertyValue('--p') || '0';
-    d.style.setProperty('--p', '0');
-    const h = inner.offsetHeight; if (h) d.style.height = h + 'px';
-    d.style.setProperty('--p', '1'); const c = inner.offsetHeight; if (h && c) RANGE = Math.max(80, h - c);
-    d.style.setProperty('--p', keep);
+    if (cur_view !== 'home') return;
+    const y = scrollY;
+    const q = Math.min(1, Math.max(0, y / end));
+    const m = Math.min(1, Math.max(0, (y - end + 36) / 36));
+    if (Math.abs(q - lastQ) > .002) { lastQ = q; d.style.transform = 'scale(' + (1 - .05 * q).toFixed(4) + ')'; d.style.opacity = (1 - .35 * q).toFixed(3); }
+    if (m !== lastM) { lastM = m; mini.style.opacity = m.toFixed(3); mini.style.transform = 'translate3d(0,' + ((1 - m) * -10).toFixed(2) + 'px,0)'; mini.classList.toggle('on', m > .5); }
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } }, { passive: true });
-  addEventListener('resize', () => { dockMeasure(); apply(); });
-  addEventListener('load', () => { dockMeasure(); apply(); });
-  new MutationObserver(() => { setTimeout(() => { dockMeasure(); apply(); }, 30); }).observe($('report'), { attributes: true, attributeFilter: ['hidden'] });
-  window.dockSync = () => requestAnimationFrame(() => { dockMeasure(); apply(); });
+  addEventListener('resize', () => { measure(); apply(); });
+  window.dockSync = () => requestAnimationFrame(() => { measure(); lastQ = lastM = -1; apply(); });
+  addEventListener('load', window.dockSync);
+  $('mini-all').onclick = () => go('/all'); $('mini-cats').onclick = () => go('/cats'); $('mini-people').onclick = () => go('/people');
 })();
 
 /* ================= Pages and navigation ================= */

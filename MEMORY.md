@@ -81,3 +81,7 @@ Expenses by month appears first and is the only interactive chart. Selecting a m
 ## 15 Dec 2026 Popup scroll lock
 - Breakdown popup now locks the page behind it (body fixed, position restored on close). sw.js cache v21.
 - Also logged: scroll shrink fix (scroll-linked dock, fixed layout height, cache v20).
+
+## 15 Dec 2026 Smooth header (v22)
+- Scroll-linked shrink was still janky on the phone: it changed padding, font-size and max-height every frame, which forced layout (audit at 4x CPU throttle: 56 layouts and 241 ms of layout per short scroll).
+- Replaced with a collapsing header. The big card scrolls natively and changes only transform scale and opacity. A fixed slim bar (total plus 3 tiles) fades in by opacity and translate. Audit after: 0 layouts and 0 ms of layout during scroll. sw.js cache v22.
