@@ -91,3 +91,6 @@ Expenses by month appears first and is the only interactive chart. Selecting a m
 
 ## 15 Dec 2026 Sticky chips and month graph (v24)
 - Detail page: category/person chips row and month bar graph moved inside the sticky header, so they stay fixed while the list scrolls. Shadow under the sticky block. sw.js cache v24. Full regression suite passed.
+
+## 16 Dec 2026 Percent fix (v25)
+- Legend rounded shares of 10% or more to whole numbers and under 10% to one decimal, so lists never added to 100% (People showed 99.5%). New shares() helper: one decimal everywhere, largest remainder method, always sums to exactly 100.0. Used in donut legends, list pages, breakdown popup. Top payee tile now 1 decimal. sw.js cache v25.

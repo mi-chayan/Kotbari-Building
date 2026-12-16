@@ -868,6 +868,16 @@ function monthBars(container, rows, active, onPick) {
 }
 const PALETTE = ['#2554e8','#5b8cff','#0b1a4a','#e0b44c','#8fb0ff','#c3cfe8'];
 const enc = encodeURIComponent;
+/* Shares as 1-decimal strings that always add up to exactly 100.0 (largest remainder method) */
+function shares(values) {
+  const total = values.reduce((a, v) => a + v, 0);
+  if (!total) return values.map(() => '0.0');
+  const raw = values.map(v => v / total * 1000);
+  const out = raw.map(Math.floor);
+  let left = 1000 - out.reduce((a, v) => a + v, 0);
+  raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => out[i]++);
+  return out.map(v => (v / 10).toFixed(1));
+}
 function donut(svgId, legendId, pairs, kind, centerLabel) {
   const svg = $(svgId), legend = $(legendId);
   svg.replaceChildren(); legend.replaceChildren();
@@ -876,6 +886,7 @@ function donut(svgId, legendId, pairs, kind, centerLabel) {
   const top = pairs.slice(0, 5), rest = pairs.slice(5);
   const items = top.map(([k, v]) => [k, v, true]);
   if (rest.length) items.push(['Others (' + rest.length + ')', rest.reduce((a, [, v]) => a + v, 0), false]);
+  const shr = shares(items.map(it => it[1]));
   const NS = 'http://www.w3.org/2000/svg', R = 44, C = 2 * Math.PI * R;
   let off = 0;
   items.forEach(([k, v], i) => {
@@ -890,7 +901,7 @@ function donut(svgId, legendId, pairs, kind, centerLabel) {
     if (items[i][2]) { row.type = 'button'; row.onclick = () => go('/' + kind + '/' + enc(k)); }
     else { row.style.cursor = 'default'; }
     const dot = el('i'); dot.style.background = PALETTE[i];
-    row.append(dot, el('b', null, k), el('span', null, (v / total * 100).toFixed(v / total < .1 ? 1 : 0) + '%'));
+    row.append(dot, el('b', null, k), el('span', null, shr[i] + '%'));
     legend.append(row);
   });
   const t1 = document.createElementNS(NS, 'text'); t1.setAttribute('x', 60); t1.setAttribute('y', 60); t1.setAttribute('font-size', 15); t1.textContent = compact(total);
@@ -905,6 +916,7 @@ function listPairs() {
 function drawList() {
   const pairs = listPairs().sort((a, b) => b[1] - a[1]);
   const total = pairs.reduce((a, [, v]) => a + v, 0), max = Math.max(0, ...pairs.map(([, v]) => v));
+  const shr = shares(pairs.map(([, v]) => v));
   $('l-title').textContent = listType === 'cats' ? 'Categories' : 'People & Suppliers';
   $('l-sub').textContent = nf.format(pairs.length) + (listType === 'cats' ? ' categories' : ' payees') + ' · ' + money(total) + (selectedMonth ? ' · ' + monthLong.format(parseDate(selectedMonth + '-01')) : '');
   $('l-search').placeholder = listType === 'cats' ? 'Search categories' : 'Search people & suppliers';
@@ -918,7 +930,7 @@ function drawList() {
     const mid = el('span'); mid.style.minWidth = '0';
     const bar = el('div','bar'); const fill = el('i'); fill.style.width = (max ? v / max * 100 : 0) + '%'; bar.append(fill);
     mid.append(el('div','name',k), bar);
-    const val = el('span','val num'); val.innerHTML = nf.format(v) + '<small>' + (total ? (v / total * 100).toFixed(1) : 0) + '%</small>';
+    const val = el('span','val num'); val.innerHTML = nf.format(v) + '<small>' + shr[i] + '%</small>';
     b.append(pos, mid, val);
     b.onclick = () => go('/' + (listType === 'cats' ? 'c' : 'p') + '/' + enc(k));
     root.append(b);
@@ -962,7 +974,7 @@ function render() {
   tiles.push(['This month vs last', delta == null ? '—' : (delta > 0 ? '▲ ' : '▼ ') + Math.abs(delta).toFixed(0) + '%', delta == null ? 'no earlier data' : 'BDT ' + compact(thisV) + ' vs ' + compact(prevV), delta == null ? '' : delta > 0 ? 'up' : 'down']);
   tiles.push(['Highest month', best ? monthLong.format(parseDate(best[0] + '-01')) : '—', best ? 'BDT ' + compact(best[1]) : '', '']);
   tiles.push(['Monthly average', byMonth.length ? 'BDT ' + compact(sum(rows) / byMonth.length) : '—', byMonth.length + ' months recorded', '']);
-  tiles.push(['Top payee', ppl[0] ? ppl[0][0] : '—', ppl[0] && totalScoped ? (ppl[0][1] / totalScoped * 100).toFixed(0) + '% of spend' : '', '']);
+  tiles.push(['Top payee', ppl[0] ? ppl[0][0] : '—', ppl[0] && totalScoped ? (ppl[0][1] / totalScoped * 100).toFixed(1) + '% of spend' : '', '']);
   const box = $('insights'); box.replaceChildren();
   tiles.forEach(([k, v, h, cls]) => { const d = el('div','ins'); const st = el('strong', cls, v); d.append(el('small', null, k), st, el('em', null, h)); box.append(d); });
   if (cur_view === 'list') drawList();
@@ -1014,11 +1026,12 @@ function openSheet() {
   $('sheet-sub').textContent = money(info.total) + (panel.month ? ' in ' + monthLong.format(parseDate(panel.month + '-01')) : ' in total');
   const b = $('sheet-b'); b.replaceChildren();
   const max = info.groups[0] ? info.groups[0][1] : 1;
-  info.groups.forEach(([k, a, n]) => {
+  const shr = shares(info.groups.map(g => g[1]));
+  info.groups.forEach(([k, a, n], gi) => {
     const it = el('button', 'bk-item'); it.type = 'button'; it.setAttribute('aria-pressed', String(panel.sub === k));
     const top = el('div', 'bk-top'); top.append(el('span', null, k), el('span', 'num', money(a)));
     const bar = el('div', 'bk-bar'); const fill = el('i'); fill.style.width = Math.max(3, a / max * 100) + '%'; bar.append(fill);
-    const meta = el('div', 'bk-meta'); meta.append(el('span', null, nf.format(n) + (n === 1 ? ' entry' : ' entries')), el('span', null, (info.total ? (a / info.total * 100).toFixed(1) : '0') + '%'));
+    const meta = el('div', 'bk-meta'); meta.append(el('span', null, nf.format(n) + (n === 1 ? ' entry' : ' entries')), el('span', null, shr[gi] + '%'));
     it.append(top, bar, meta);
     it.onclick = () => { panel.sub = panel.sub === k ? '' : k; panel.limit = 60; closeSheet(); renderPanel(); };
     b.append(it);
